@@ -1,3 +1,5 @@
-name: Address Wait Extension
-required_cpuid_flags:
-- WAIT.cpuid.EXTENSIONS.DIRECTORY.FEATURES.WAIT
+description: Address wait instructions.
+availability: !ref isa/cpuid/EXTENSION/DIRECTORY/FEATURES#WAIT
+instructions:
+  - WAIT
+  - WAKE

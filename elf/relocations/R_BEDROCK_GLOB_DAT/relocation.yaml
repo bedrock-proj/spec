@@ -1,0 +1,9 @@
+number: 35
+description: "Address of the symbol in a GOT slot."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 64
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

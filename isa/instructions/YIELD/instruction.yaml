@@ -1,0 +1,5 @@
+title: "Yield"
+description: Hints that the current logical processor may be deprioritized.
+forms:
+  - encoding: "0001001"
+    syntax: "YIELD"

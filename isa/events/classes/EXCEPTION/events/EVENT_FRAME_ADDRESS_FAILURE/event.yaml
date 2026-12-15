@@ -1,7 +1,0 @@
-name: Event Frame Address Failure
-summary: Delivery fails while forming or translating the complete event-frame address range.
-code: 0x7a
-family: EVENT_DELIVERY_FAILURE
-frame: auxiliary
-payload: [FAILED_EVENT_CODE, FAULT_EA, FAULT_LINEAR]
-

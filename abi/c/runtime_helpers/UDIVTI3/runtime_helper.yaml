@@ -1,5 +1,0 @@
-symbol: __udivti3
-result: base.types.UINT128
-parameters:
-- base.types.UINT128
-- base.types.UINT128

@@ -1,0 +1,4 @@
+description: "Arithmetic shift right"
+operator: shift_right_arithmetic
+returns: !ref "c/abi/types#__int128"
+parameters: [!ref "c/abi/types#__int128", !ref "c/abi/types#int"]

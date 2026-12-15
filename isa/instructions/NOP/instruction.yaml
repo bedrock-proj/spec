@@ -1,0 +1,5 @@
+title: "No Operation"
+description: 'Changes no architectural state except \BedrockRef{isa/registers/SPECIAL/PC}.'
+forms:
+  - encoding: "0000001"
+    syntax: "NOP"

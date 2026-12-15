@@ -1,0 +1,29 @@
+fields:
+  - name: SIZE_BWLQ
+    bits: 2
+  - name: SIZE_LQ
+    bits: 1
+  - name: SIZE_BW
+    bits: 1
+  - name: SIZE_WL
+    bits: 1
+table:
+  - name: B
+    title: Byte
+    bytes: 1
+    encoding: {SIZE_BWLQ: 0b00, SIZE_BW: 0b0}
+  - name: W
+    title: Word
+    bytes: 2
+    encoding: {SIZE_BWLQ: 0b01, SIZE_BW: 0b1, SIZE_WL: 0b0}
+  - name: L
+    title: Long
+    bytes: 4
+    encoding: {SIZE_BWLQ: 0b10, SIZE_LQ: 0b0, SIZE_WL: 0b1}
+  - name: Q
+    title: Quad
+    bytes: 8
+    encoding: {SIZE_BWLQ: 0b11, SIZE_LQ: 0b1}
+  - name: O
+    title: Octa
+    bytes: 16

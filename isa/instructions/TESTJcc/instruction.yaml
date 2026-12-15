@@ -1,0 +1,51 @@
+title: "Test And Jump Conditional"
+description: 'Tests two \BedrockRef{isa/registers/GENERAL#Rn} registers and branches on the selected condition.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that \BedrockRef{isa/instructions/TESTJcc} tests on the result of the bitwise AND.'
+    role: value
+  rhs:
+    description: 'The second value of the bitwise AND.'
+    role: value
+    width: size
+  lhs:
+    description: 'The first value of the bitwise AND.'
+    role: value
+    width: size
+  target:
+    description: 'The displacement of the address that \BedrockRef{isa/instructions/TESTJcc} transfers control to when the condition is true.'
+    role: control_target
+forms:
+  - encoding: "11110100001yzzccccssssdddd"
+    fields:
+      y:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"

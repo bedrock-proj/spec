@@ -1,0 +1,10 @@
+description: "User-origin outer-event code."
+encoding: {selector: 0x010F}
+layout:
+  pattern: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+  fields:
+    - name: EVENT_CODE
+      letter: E
+      format: !ref isa/data_formats/EVENT_CODE
+      description: Code for the outer user-origin event and its optional payload shape.
+reset: 0

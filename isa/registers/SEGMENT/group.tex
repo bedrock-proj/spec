@@ -1,0 +1,4 @@
+Instruction fetch uses \BedrockRef{isa/registers/SEGMENT/CS}.
+\BedrockRef{isa/instructions/RDSEG} and \BedrockRef{isa/instructions/PUSH} can read the current value of
+\BedrockRef{isa/registers/SEGMENT/CS}. A control transfer that changes the segment updates
+\BedrockRef{isa/registers/SEGMENT/CS} and \BedrockRef{isa/registers/SPECIAL/PC} together.

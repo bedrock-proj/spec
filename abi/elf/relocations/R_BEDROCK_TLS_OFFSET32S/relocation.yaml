@@ -1,8 +1,0 @@
-value: 39
-family: tls
-result:
-  kind: integer
-  width_bits: 32
-  signed: true
-calculation: tls(symbol) + addend
-field: isa:base.payload_types.IMM32S

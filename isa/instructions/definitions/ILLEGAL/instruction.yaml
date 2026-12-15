@@ -1,5 +1,0 @@
-name: Illegal Instruction
-summary: Raise illegal-instruction exception.
-route: core_control
-privileged: false
-operands: {}

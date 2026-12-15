@@ -1,0 +1,32 @@
+fields: [!ref isa/control_registers/DTRSEL#BANK]
+slots:
+  - name: CONFIG
+    encoding: {BANK: 0}
+    description: "Validity, access-type and privilege-domain controls."
+    layout:
+      pattern: "__________________________________________________________SUWRXV"
+      fields:
+        - name: VALID
+          letter: V
+          description: "The trigger participates in matching."
+        - name: MATCH_EXECUTE
+          letter: X
+          description: 'Match instruction execution at the architectural \BedrockRef{isa/registers/SPECIAL/PC}.'
+        - name: MATCH_READ
+          letter: R
+          description: "Match instruction-owned data reads."
+        - name: MATCH_WRITE
+          letter: W
+          description: "Match instruction-owned data writes."
+        - name: MATCH_USER
+          letter: U
+          description: "Match accesses in the user permission domain."
+        - name: MATCH_SUPERVISOR
+          letter: S
+          description: "Match accesses in the supervisor permission domain."
+  - name: LOW
+    encoding: {BANK: 1}
+    description: 'Inclusive low effective-address or \BedrockRef{isa/registers/SPECIAL/PC} bound.'
+  - name: HIGH
+    encoding: {BANK: 2}
+    description: 'Exclusive high effective-address or \BedrockRef{isa/registers/SPECIAL/PC} bound.'

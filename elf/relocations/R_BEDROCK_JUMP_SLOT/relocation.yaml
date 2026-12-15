@@ -1,0 +1,9 @@
+number: 36
+description: "Address of the function in the GOT slot that its PLT entry reads."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 64
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

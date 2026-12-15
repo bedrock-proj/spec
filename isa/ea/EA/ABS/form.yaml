@@ -1,0 +1,9 @@
+title: "Absolute Memory"
+description: Absolute address.
+fields:
+  d:
+    type: size
+    size: {collection: !ref isa/size#SIZE_BWLQ, list: [L, Q]}
+address: {displacement: {field: d}, segment: {register: !ref isa/registers/SEGMENT/DS}}
+variants:
+  - encoding: "00110dd"

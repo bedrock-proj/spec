@@ -1,0 +1,11 @@
+number: 31
+description: "PLT entry of the symbol as a call target in a 16-bit displacement."
+calculation: "{plt}({symbol}) + {addend} - {place}"
+field:
+  bits: 16
+  signedness: signed
+  overflow: check
+notation: plt16s
+places:
+  - operand: displacement
+    instructions: {collection: !ref isa/instructions, list: [CALL, CALLcc, FCALL, PCALL, FPCALL, JMP]}

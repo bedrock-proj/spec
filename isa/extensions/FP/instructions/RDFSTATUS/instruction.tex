@@ -1,0 +1,16 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/RDFSTATUS} reads \BedrockRef{isa/registers/STATE/FSTATUS} and writes its
+value to \texttt{dst}, zero-extended to 64 bits.
+
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} and \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} are 1,
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_ZERO} and all other
+fields of \BedrockRef{isa/registers/STATE/FSTATUS} are 0, \BedrockRef{isa/instructions/RDFSTATUS} writes
+\texttt{0x0000000000000130} to \texttt{dst}.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/instructions/RDFSTATUS} does not apply the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/RDFSTATUS} raises no event of its own.

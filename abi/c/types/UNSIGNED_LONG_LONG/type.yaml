@@ -1,5 +1,0 @@
-spelling: "unsigned long long"
-call_kind: u64
-size_bits: 64
-alignment_bytes: 8
-representation: unsigned_integer

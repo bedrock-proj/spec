@@ -1,0 +1,50 @@
+title: "Branch on All Significant Predicate Positions"
+description: Branches when every significant position for the selected size is set.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The predicate whose predicate elements \BedrockRef{isa/instructions/BPALL} tests.'
+    role: value
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/BPALL} transfers control to.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111010011100zz000101pppp"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+        bytes: 4
+    syntax: "BPALL.{size} {src}, {target}"
+  - encoding: "11111110000000110000zz000000100ppppeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "BPALL.{size} {src}, {target}"

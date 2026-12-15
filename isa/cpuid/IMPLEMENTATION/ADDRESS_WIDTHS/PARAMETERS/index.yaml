@@ -1,0 +1,10 @@
+encoding: {INDEX: 0x0001}
+description: "Physical-address width."
+layout:
+  pattern: "__________________________________________________________PPPPPP"
+  fields:
+    - name: PABITS
+      letter: P
+      type: number
+      allowed: {start: 32, end: 56}
+      description: 'Physical-address width in bits. A physical address is representable only when it is less than $2^{\mathrm{PABITS}}$.'

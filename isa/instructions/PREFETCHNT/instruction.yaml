@@ -1,0 +1,16 @@
+title: "Prefetch Non-Temporal"
+description: Hints that the program reads the byte at the effective address soon and uses it once.
+repeat: rep
+operands:
+  src:
+    description: 'The byte that \BedrockRef{isa/instructions/PREFETCHNT} names for the hint. \BedrockRef{isa/instructions/PREFETCHNT} uses only its address.'
+    role: address
+    width: !ref isa/size#B
+forms:
+  - encoding: "11101001001eeeeeee"
+    fields:
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "PREFETCHNT {src}"

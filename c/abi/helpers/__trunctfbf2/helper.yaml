@@ -1,0 +1,4 @@
+description: "Binary128 to bfloat16"
+operator: convert
+returns: !ref "c/abi/types#__bf16"
+parameters: [!ref "c/abi/types#_Float128"]

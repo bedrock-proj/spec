@@ -1,0 +1,14 @@
+title: "binary32 interchange format"
+description: "The IEEE 754 binary32 interchange format."
+layout:
+  pattern: "SEEEEEEEETTTTTTTTTTTTTTTTTTTTTTT"
+  fields:
+    - name: S
+      letter: S
+      description: "The sign."
+    - name: E
+      letter: E
+      description: "The biased exponent."
+    - name: T
+      letter: T
+      description: "The trailing significand field."

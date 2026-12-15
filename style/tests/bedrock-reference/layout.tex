@@ -1,0 +1,39 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Layout Style Test}
+\newcommand{\BedrockRunningTitle}{LAYOUT TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Layout Style Test}{}{}
+\BedrockFrontMatter
+\section{Bit and Format Diagrams}
+
+\begin{BedrockBitDiagram}{FMOVCR Instruction Encoding}
+\BedrockBitFieldRow{bits}{\BedrockByteRowLabels{0}{3}}{%
+\BedrockBitFixed{11}{2}\BedrockBitVariable{L}{4}\BedrockBitFixed{11}{2}
+\BedrockBitGap{1}
+\BedrockBitFixed{10110010}{8}
+\BedrockBitGap{1}
+\BedrockBitFixed{0}{1}\BedrockBitVariable{z}{1}\BedrockBitFixed{00}{2}\BedrockBitVariable{d}{4}
+}
+\end{BedrockBitDiagram}
+
+\begin{BedrockStackedBitDiagram}{Stacked Bit Fields}
+\BedrockBitStackRow{low}{\BedrockBitVariable{opcode}{8}\BedrockBitReserved{reserved}{8}}
+\BedrockBitStackRow{ext}{\BedrockBitFixed{0001}{4}\BedrockBitVariable{sub}{4}\BedrockBitVariable{dst}{8}}
+\end{BedrockStackedBitDiagram}
+
+\begin{BedrockListedFormatDiagram}{Crowded Callout Layout}[fig:fmt]
+\BedrockFormatRow{FLAGS[15:0]}{%
+\BedrockFormatReserved{reserved}{8}
+\BedrockFormatField{CARRY\_FLAG}{1}
+\BedrockFormatField{ZERO\_FLAG}{1}
+\BedrockFormatField{SIGN\_FLAG}{1}
+\BedrockFormatField{OVERFLOW}{1}
+\BedrockFormatField{MODE}{4}
+}
+\BedrockFormatRowRange{WORD[31:16]}{31}{16}{%
+\BedrockFormatFixed{TAG}{4}
+\BedrockFormatField{PAYLOAD}{12}
+}
+\end{BedrockListedFormatDiagram}
+\end{document}

@@ -1,0 +1,8 @@
+align: 16
+slots:
+  - name: self
+    size: !ref isa/size#Q
+    description: "Pre-segment virtual address of this thread control block."
+  - name: reserved
+    size: !ref isa/size#Q
+    description: "Reserved for the run-time system."

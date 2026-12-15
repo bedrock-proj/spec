@@ -1,0 +1,11 @@
+number: 5
+description: "Absolute value in an 8-bit immediate."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 8
+  signedness: signed
+  overflow: check
+notation: imm8s
+places:
+  - {operand: immediate}
+  - {form: !ref isa/ea/EA/IMM}

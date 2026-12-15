@@ -1,0 +1,26 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/VEXTZW} treats \texttt{src} and \texttt{dst} as containers of the size
+\BedrockRef{isa/size#W}, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/instructions/VEXTZW} reads the source value from the low bytes of the size
+\texttt{size} of the container of \texttt{src}. It zero-extends the source value as an unsigned integer to \BedrockRef{isa/size#W}.
+It writes the result to the container of \texttt{dst} with the same index.
+\BedrockRef{isa/instructions/VEXTZW} reads \texttt{src} before it writes \texttt{dst}. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The containers have the size \BedrockRef{isa/size#W}. Their count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} for the size
+\BedrockRef{isa/size#W} select the active containers. An inactive container follows the rules of the
+\nameref{bedrock-section:data_formats:predicates} section.
+
+For example, when VLEN is 128 and the size is \BedrockRef{isa/size#B}, there are eight containers of the size \BedrockRef{isa/size#W}. \texttt{govern}
+has bits 0, 2 and 4 set. Containers 0, 1 and 2 are active, and containers 3 to 7 are inactive. Containers 0 to 3 of
+\texttt{src} hold \texttt{0x1280}, \texttt{0x34FF}, \texttt{0x5601} and \texttt{0x7880}, and \texttt{dst} holds
+\texttt{0xAAAA} in every container. \BedrockRef{isa/instructions/VEXTZW} reads the source values \texttt{0x80},
+\texttt{0xFF} and \texttt{0x01} and writes \texttt{0x0080}, \texttt{0x00FF} and \texttt{0x0001} to containers 0, 1 and
+2. Containers 3 to 7 keep \texttt{0xAAAA}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/VEXTZW} raises no event of its own.

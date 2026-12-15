@@ -1,0 +1,22 @@
+title: "Read Control Register"
+description: Reads a privileged control register.
+privilege: supervisor
+operands:
+  src:
+    description: 'The selector of the control register that \BedrockRef{isa/instructions/RDCR} reads.'
+    role: value
+  dst:
+    description: 'Receives the value of the control register.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111100000011ccccccccccccccccdddd"
+    fields:
+      c:
+        operand: src
+        type: control_register
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDCR {src}, {dst}"

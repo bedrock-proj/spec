@@ -1,0 +1,19 @@
+title: "Write Status"
+description: 'Writes the \BedrockRef{isa/registers/STATE/STATUS} register from an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+privilege: supervisor
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/STATUS
+operands:
+  src:
+    description: 'The new value of \BedrockRef{isa/registers/STATE/STATUS}.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "11101101010010ssss"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "WRSTATUS {src}"

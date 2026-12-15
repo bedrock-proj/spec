@@ -1,0 +1,4 @@
+encoding: {INDEX: 0x0001}
+description: "Optional-extension availability bits."
+layout:
+  pattern: "________________________________________________________________"

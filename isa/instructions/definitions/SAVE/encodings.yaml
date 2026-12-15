@@ -1,9 +1,0 @@
-encodings:
-  rn_r:
-    pattern: 11101101011000rrrr
-    syntax: SAVE [Rn(r)]
-    fields:
-      r:
-        role: memory
-        type: base.field_types.Rn
-        access: read

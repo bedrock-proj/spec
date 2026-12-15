@@ -1,9 +1,0 @@
-owner: base
-description: >-
-  User allowed; reads discovery state and not C memory.
-signature:
-  result: u64
-  parameters:
-  - {id: selector, type: u64}
-lowering:
-  operation: isa:base.instructions.CPUID

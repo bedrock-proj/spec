@@ -1,0 +1,79 @@
+title: "Vector Floating-Point Convert to Half Precision"
+description: Converts active single-precision, double-precision, or signed integer elements to half precision.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An active \BedrockRef{isa/size#S} or \BedrockRef{isa/size#D} source element is a signaling NaN.'
+      OF:
+        accrued: 'The rounded \BedrockRef{isa/size#H} result of an active source element overflows \BedrockRef{isa/size#H}.'
+      UF:
+        accrued: 'The rounded \BedrockRef{isa/size#H} result of an active \BedrockRef{isa/size#S} or \BedrockRef{isa/size#D} source element is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero.'
+      NX:
+        accrued: 'The rounded \BedrockRef{isa/size#H} result of an active source element is not equal to the source value.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The vector register whose source values \BedrockRef{isa/instructions/VFCVTH} converts.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The vector register that receives the \BedrockRef{isa/size#H} results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: !ref isa/size#H
+forms:
+  - encoding: "11111101111011010zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD, list: [S, D]}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFCVTH.{size} {govern}, {src}, {dst}"
+  - encoding: "11111101111011011zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [L, Q]}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFCVTH.{size} {govern}, {src}, {dst}"

@@ -1,0 +1,22 @@
+title: "bus failure error code"
+description: "Access context of a bus-failure event."
+layout:
+  format: !ref isa/data_formats/ACCESS_CONTEXT
+  pattern: "___________________________R_________ALE________________________"
+  fields:
+    - name: RETRY_SAFE
+      letter: R
+      description: Retry cannot duplicate an external effect.
+    - name: EVENT_AUX_VALID
+      letter: A
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [EVENT_AUX]}
+      description: '\BedrockRef{isa/event/frame#EVENT_AUX} holds the final byte address of the failed access.'
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_LINEAR]}
+    - name: FAULT_EA_VALID
+      letter: E
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_EA]}

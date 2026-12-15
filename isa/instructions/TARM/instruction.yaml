@@ -1,0 +1,33 @@
+title: "Arm Deadline Timer"
+description: Atomically installs an absolute deadline and interrupt identity, or posts the identity at once when the distance to the deadline is 0 or negative.
+privilege: supervisor
+implicit:
+  - type: register
+    register: !ref isa/registers/INTERNAL/TIMEBASE
+  - type: register
+    register: !ref isa/control_registers/ICAP
+  - type: register
+    register: !ref isa/registers/INTERNAL/DEADLINE
+  - type: register
+    register: !ref isa/registers/INTERNAL/DEADLINE_CONTROL
+operands:
+  deadline:
+    description: 'The absolute timebase value at which the timer expires.'
+    role: value
+    width: !ref isa/size#Q
+  identity:
+    description: 'The interrupt identity that the timer posts.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1100000100ddddiiii"
+    fields:
+      d:
+        operand: deadline
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      i:
+        operand: identity
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "TARM {deadline}, {identity}"

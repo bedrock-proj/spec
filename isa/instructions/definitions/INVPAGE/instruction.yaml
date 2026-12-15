@@ -1,9 +1,0 @@
-name: Invalidate TLB Page
-summary: Invalidate TLB mapping containing a linear address.
-route: tlb_and_context
-privileged: true
-operands:
-  page:
-    role: address
-    access: address
-    value_type: integer

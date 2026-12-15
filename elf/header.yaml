@@ -1,0 +1,8 @@
+machine:
+  name: EM_BEDROCK
+  value: 0xffb0
+flags: 0
+identification:
+  EI_CLASS: ELFCLASS64
+  EI_DATA: ELFDATA2LSB
+  EI_OSABI: [ELFOSABI_NONE, ELFOSABI_GNU]

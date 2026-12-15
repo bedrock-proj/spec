@@ -1,0 +1,16 @@
+title: "Invalidate Instruction Cache"
+description: Invalidates one local instruction-cache maintenance block.
+privilege: supervisor
+operands:
+  address:
+    description: 'A byte of the cache-maintenance block that \BedrockRef{isa/instructions/INVICACHE} operates on. \BedrockRef{isa/instructions/INVICACHE} uses only its address.'
+    role: address
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101000101eeeeeee"
+    fields:
+      e:
+        operand: address
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "INVICACHE {address}"

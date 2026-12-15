@@ -1,0 +1,6 @@
+title: "resident-link state"
+description: 'Resident-link state of the \texttt{L} architectural-state family.'
+width: 64
+registers:
+  - LPC
+  - LPA

@@ -1,9 +1,0 @@
-Computes and writes the IEEE floating-point remainder to the destination using a quotient rounded to the nearest integer with ties to even.
-
-After DAZ processing, let \(x\) be the original destination and \(y\) the source. For finite valid operands, choose \(q\) as \(x/y\) rounded to the nearest integer with ties to even and compute
-\[
-  r = x - qy
-\]
-with exact intermediate arithmetic. A zero result has the sign of \(x\).
-
-A signaling NaN generates NV; a NaN input produces the selected quiet NaN. Infinite \(x\) or zero \(y\) generates NV and produces the architectural default quiet NaN. Infinite \(y\) with finite \(x\) returns \(x\). An enabled (:term:FP.terms.floating_point_exception_condition:) raises the (:ref:FP.events.EXCEPTION.FLOATING_POINT_EXCEPTION:) architectural event before the destination write.

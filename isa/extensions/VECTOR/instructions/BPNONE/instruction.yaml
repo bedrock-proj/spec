@@ -1,0 +1,39 @@
+title: "Branch on No Predicate Bits"
+description: Branches when no bit of the packed predicate value is set.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  src:
+    description: 'The predicate whose packed predicate value \BedrockRef{isa/instructions/BPNONE} tests.'
+    role: value
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/BPNONE} transfers control to.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1111101001110000000100pppp"
+    fields:
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+        bytes: 4
+    syntax: "BPNONE {src}, {target}"
+  - encoding: "1111111000000011000000000000011ppppeeeeeee"
+    fields:
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "BPNONE {src}, {target}"

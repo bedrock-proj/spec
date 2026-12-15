@@ -1,0 +1,124 @@
+title: "Bitwise Or"
+description: Computes the bitwise OR of the source and destination operands.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/OR} combines with \texttt{dst}.'
+    role: value
+    width: size
+  dst:
+    description: 'The other value of the OR, and the location that receives the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "00101zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "00101zzsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "01101zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "11100zz1101eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 1
+        signed: true
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "11100zz1110eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [W, L, Q]}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 2
+        signed: true
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "111001z1111eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 4
+        signed: true
+    syntax: "OR.{size} {src}, {dst}"
+  - encoding: "11101000111eeeeeee"
+    fields:
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 8
+        signed: false
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "OR.{size} {src}, {dst}"

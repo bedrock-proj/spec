@@ -1,7 +1,0 @@
-value: 36
-family: dynamic
-result:
-  kind: integer
-  width_bits: 64
-  signed: false
-calculation: symbol + addend

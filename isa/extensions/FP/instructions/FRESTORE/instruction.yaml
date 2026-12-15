@@ -1,0 +1,35 @@
+title: "Restore Floating-Point State"
+description: Restores the floating-point user-state record.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        computed: 'The $\mathtt{NV}$ bit of the $\mathtt{FFLAGS}$ slot of the record when the $\mathtt{FFLAGS}$ bit of $\mathtt{PRESENCE}$ is 1; otherwise 0.'
+      DZ:
+        computed: 'The $\mathtt{DZ}$ bit of the $\mathtt{FFLAGS}$ slot of the record when the $\mathtt{FFLAGS}$ bit of $\mathtt{PRESENCE}$ is 1; otherwise 0.'
+      OF:
+        computed: 'The $\mathtt{OF}$ bit of the $\mathtt{FFLAGS}$ slot of the record when the $\mathtt{FFLAGS}$ bit of $\mathtt{PRESENCE}$ is 1; otherwise 0.'
+      UF:
+        computed: 'The $\mathtt{UF}$ bit of the $\mathtt{FFLAGS}$ slot of the record when the $\mathtt{FFLAGS}$ bit of $\mathtt{PRESENCE}$ is 1; otherwise 0.'
+      NX:
+        computed: 'The $\mathtt{NX}$ bit of the $\mathtt{FFLAGS}$ slot of the record when the $\mathtt{FFLAGS}$ bit of $\mathtt{PRESENCE}$ is 1; otherwise 0.'
+implicit:
+  - type: memory
+    address: record
+    access: read
+    record: !ref isa/state_records/FP_USER
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  record:
+    description: 'The register that holds the address of the record.'
+    role: address
+forms:
+  - encoding: "11101101011101rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "FRESTORE {record}"

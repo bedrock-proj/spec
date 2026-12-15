@@ -1,0 +1,31 @@
+title: "Move Non-Temporal"
+description: 'Stores an \BedrockRef{isa/registers/GENERAL#Rn} register value to memory with a non-temporal access hint.'
+repeat: {repcc: src}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOVNT} stores.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the value.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111001110zz100sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOVNT.{size} {src}, {dst}"

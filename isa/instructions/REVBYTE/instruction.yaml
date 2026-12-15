@@ -1,0 +1,53 @@
+title: "Reverse Bytes"
+description: Reverses byte order within the selected operand width and writes the result.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The value whose bytes \BedrockRef{isa/instructions/REVBYTE} reverses, and the location of the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "10110000zzrrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [W, L, Q]}
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "REVBYTE.{size} {dst}"
+  - encoding: "11101001011eeeeeee"
+    fields:
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#W
+    syntax: "REVBYTE.{size} {dst}"
+  - encoding: "11101001100eeeeeee"
+    fields:
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#L
+    syntax: "REVBYTE.{size} {dst}"
+  - encoding: "11101001101eeeeeee"
+    fields:
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "REVBYTE.{size} {dst}"

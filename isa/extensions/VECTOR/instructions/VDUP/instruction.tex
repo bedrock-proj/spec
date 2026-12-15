@@ -1,0 +1,16 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/VDUP} reads \texttt{src} at the element size and writes that value to
+every element of \texttt{dst}. A register \texttt{src} gives its low bits of the element size. An immediate \texttt{src}
+has the element size, and \BedrockRef{isa/instructions/VDUP} uses all of its bits. A write of a vector
+or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, when VLEN is 128, \BedrockRef{isa/registers/GENERAL/R1} holds \texttt{0x0000000012345678}. \texttt{VDUP.W} with the source
+\BedrockRef{isa/registers/GENERAL/R1} reads the \BedrockRef{isa/size#W} value \texttt{0x5678} and writes it to each of the eight elements of \texttt{dst}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/VDUP} raises no event of its own.

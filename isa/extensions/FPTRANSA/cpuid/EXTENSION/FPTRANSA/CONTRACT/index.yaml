@@ -1,0 +1,17 @@
+encoding: {INDEX: {start: 0x0001, end: 0xFFFF}}
+description: "The result of the accuracy contract of a contract ID."
+layout:
+  pattern: "P_______________________________DDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSS"
+  fields:
+    - name: PRESENT
+      letter: P
+      type: predicate
+      description: 'The instruction and both its \BedrockRef{isa/size#S} and \BedrockRef{isa/size#D} encodings are available under this contract.'
+    - name: D_MAX_ULP_Q8_8
+      letter: D
+      type: number
+      description: 'Certified worst-case \BedrockRef{isa/size#D}-format ULP bound, rounded upward to unsigned Q8.8.'
+    - name: S_MAX_ULP_Q8_8
+      letter: S
+      type: number
+      description: 'Certified worst-case \BedrockRef{isa/size#S}-format ULP bound, rounded upward to unsigned Q8.8.'

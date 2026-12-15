@@ -1,0 +1,9 @@
+encoding: {INDEX: 0x0001}
+description: "Vector length bound."
+layout:
+  pattern: "____________________________________________________________VVVV"
+  fields:
+    - name: MAX_VLEN
+      letter: V
+      type: size
+      size: {collection: !ref isa/size#SIZE_VL}

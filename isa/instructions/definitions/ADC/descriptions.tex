@@ -1,8 +1,0 @@
-Adds the selected-width source value and the incoming (:ref:base.registers.STATE.FLAGS.C:) flag to the destination, writes the truncated sum, and updates (:ref:base.registers.STATE.FLAGS.Z:), (:ref:base.registers.STATE.FLAGS.N:), (:ref:base.registers.STATE.FLAGS.C:), and (:ref:base.registers.STATE.FLAGS.V:) from the complete addition. The written destination result supplies the REPcc observed value.
-
-
-Let \(n\) be the selected width, \(d\) and \(s\) the unsigned operand bit patterns, and \(c\) the incoming (:ref:base.registers.STATE.FLAGS.C:). The written result is
-\[
-  r = (d + s + c) \bmod 2^n .
-\]
-(:ref:base.registers.STATE.FLAGS.Z:) is set when \(r=0\), and (:ref:base.registers.STATE.FLAGS.N:) receives the most-significant bit of \(r\). (:ref:base.registers.STATE.FLAGS.C:) reports an unsigned carry out of either addition. (:ref:base.registers.STATE.FLAGS.V:) reports signed overflow for the complete \(d+s+c\) operation.

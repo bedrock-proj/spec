@@ -1,0 +1,42 @@
+title: "Floating-Point Copy Sign"
+description: Combines a magnitude source with the sign bit of a separate floating-point source.
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  sign:
+    description: 'The value whose sign bit \BedrockRef{isa/instructions/FCOPYSIGN} uses.'
+    role: value
+    width: size
+  magnitude:
+    description: 'The value whose bits other than the sign bit \BedrockRef{isa/instructions/FCOPYSIGN} uses.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the combined value.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111100110z100ssssmmmmdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: sign
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      m:
+        operand: magnitude
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FCOPYSIGN.{size} {sign}, {magnitude}, {dst}"

@@ -1,0 +1,2 @@
+description: 'High half of the 128-bit pointer-authentication key \BedrockRef{isa/registers/LINK_KEY/LKH}:\BedrockRef{isa/registers/LINK_KEY/LKL}.'
+reset: 0

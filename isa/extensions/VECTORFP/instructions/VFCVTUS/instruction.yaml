@@ -1,0 +1,54 @@
+title: "Vector Floating-Point Convert Unsigned to Single Precision"
+description: Converts active unsigned integer elements to single-precision floating point.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NX:
+        accrued: 'The rounded \BedrockRef{isa/size#S} result of an active source element is not equal to the integer.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The vector register whose source values \BedrockRef{isa/instructions/VFCVTUS} converts.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The vector register that receives the \BedrockRef{isa/size#S} results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: !ref isa/size#S
+forms:
+  - encoding: "11111101111010010zz1ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [L, Q]}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFCVTUS.{size} {govern}, {src}, {dst}"

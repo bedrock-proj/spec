@@ -1,0 +1,23 @@
+title: "Set Flags"
+description: 'Replaces integer \BedrockRef{isa/registers/STATE/FLAGS} from an immediate bitmap.'
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: {copied: {from: [flags_bitmap]}}
+      N: {copied: {from: [flags_bitmap]}}
+      C: {copied: {from: [flags_bitmap]}}
+      V: {copied: {from: [flags_bitmap]}}
+operands:
+  flags_bitmap:
+    description: 'The value that \BedrockRef{isa/instructions/SETF} writes to \BedrockRef{isa/registers/STATE/FLAGS}.'
+    role: value
+forms:
+  - encoding: "11101110010001mmmm"
+    fields:
+      m:
+        operand: flags_bitmap
+        type: immediate
+        signed: false
+        value: bitmap
+    syntax: "SETF {flags_bitmap}"

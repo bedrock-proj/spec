@@ -1,0 +1,10 @@
+number: 4
+description: "Absolute address in a 64-bit data field."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 64
+  signedness: unsigned
+  overflow: wrap
+notation: abs64
+places:
+  - data

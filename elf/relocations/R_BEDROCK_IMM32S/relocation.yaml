@@ -1,0 +1,11 @@
+number: 7
+description: "Absolute value in a 32-bit immediate."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: imm32s
+places:
+  - {operand: immediate}
+  - {form: !ref isa/ea/EA/IMM}

@@ -1,0 +1,12 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/VCLR} writes 0 to every bit of \texttt{dst}. A write of a vector or
+predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+\BedrockRef{isa/instructions/VCLR} writes every bit
+of the register, whatever
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/VCLR} raises no event of its own.

@@ -1,0 +1,44 @@
+title: "vector user-state record"
+align: 64
+slots:
+  - name: PRESENCE
+    layout:
+      pattern: "________________PPPPPPPPPPPPPPPPVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"
+      fields:
+        - name: V
+          letter: V
+          role: presence
+          registers:
+            collection: !ref isa/registers/VECTOR
+            range:
+              start: V0
+              end: V31
+          initial: 0
+        - name: P
+          letter: P
+          role: presence
+          registers:
+            collection: !ref isa/registers/PREDICATE
+            range:
+              start: P0
+              end: P15
+          initial: 0
+  - name: STATUS
+    layout:
+      pattern: "________________________________SSSSSSSSSSSSSSSS________________"
+      fields:
+        - name: VSTATUS
+          letter: S
+          role: value
+          state: !ref isa/registers/STATE/VSTATUS
+  - registers:
+      collection: !ref isa/registers/VECTOR
+      range:
+        start: V0
+        end: V31
+    offset: 64
+  - registers:
+      collection: !ref isa/registers/PREDICATE
+      range:
+        start: P0
+        end: P15

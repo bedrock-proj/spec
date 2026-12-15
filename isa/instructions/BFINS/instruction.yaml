@@ -1,0 +1,49 @@
+title: "Bit Field Insert"
+description: Inserts the low bits of the source into a bit field of the destination.
+repeat: {repcc: dst}
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  lsb:
+    description: 'The position of the lowest bit of the bit field in \texttt{dst}.'
+    role: value
+  width:
+    description: 'The width of the bit field minus 1.'
+    role: value
+  src:
+    description: 'The value whose low bits \BedrockRef{isa/instructions/BFINS} inserts.'
+    role: value
+    width: size
+  dst:
+    description: 'The value that holds the bit field, and the location that receives the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "111111000110zzllllllwwwwwwssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      l:
+        operand: lsb
+        type: immediate
+        signed: false
+      w:
+        operand: width
+        type: immediate
+        signed: false
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "BFINS.{size} {lsb}, {width}, {src}, {dst}"
+    sums:
+      - operands: [lsb, width]
+        below: size

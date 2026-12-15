@@ -1,6 +1,0 @@
-register_group: isa:VECTOR.registers.VECTOR
-dwarf:
-- first: 64
-  registers: all
-  status: extension
-  condition: VECTOR extension present

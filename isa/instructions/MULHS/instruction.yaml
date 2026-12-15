@@ -1,0 +1,30 @@
+title: "Signed Multiply High"
+description: Writes the high half of the signed product of the 64-bit destination and source.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The multiplier.'
+    role: value
+    width: size
+  dst:
+    description: 'The multiplicand, and the location that receives the high half of the product.'
+    role: value
+    width: size
+forms:
+  - encoding: "1100011011ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "MULHS.{size} {src}, {dst}"

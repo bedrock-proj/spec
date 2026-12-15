@@ -1,0 +1,23 @@
+title: "Write Segment Register"
+description: 'Writes an \BedrockRef{isa/registers/SEGMENT#SREG} segment value from an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+operands:
+  src:
+    description: 'The segment value that \BedrockRef{isa/instructions/WRSEG} writes.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The segment register that receives the value.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101111110sssdddd"
+    fields:
+      d:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      s:
+        operand: dst
+        type: register
+        register: !ref isa/registers/SEGMENT#SREG
+    syntax: "WRSEG {src}, {dst}"

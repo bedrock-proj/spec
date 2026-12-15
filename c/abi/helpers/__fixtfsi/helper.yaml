@@ -1,0 +1,4 @@
+description: "Binary128 to signed 32-bit"
+operator: convert
+returns: !ref "c/abi/types#int"
+parameters: [!ref "c/abi/types#_Float128"]

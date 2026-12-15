@@ -1,0 +1,13 @@
+encoding: {INDEX: 0x0002}
+description: 'Page-table formats that \BedrockRef{isa/control_registers/PTCR#TT} can select.'
+layout:
+  pattern: "____________________________________________________________CB__"
+  fields:
+    - name: LA45
+      letter: B
+      type: predicate
+      description: '\BedrockRef{isa/control_registers/PTCR#TT} accepts \BedrockRef{isa/memory/page_table#LA45}.'
+    - name: LA56
+      letter: C
+      type: predicate
+      description: '\BedrockRef{isa/control_registers/PTCR#TT} accepts \BedrockRef{isa/memory/page_table#LA56}.'

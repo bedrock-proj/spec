@@ -1,0 +1,4 @@
+description: "Approximate floating-point transcendental discovery results."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - CONTRACT

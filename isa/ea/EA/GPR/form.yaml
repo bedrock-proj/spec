@@ -1,0 +1,12 @@
+title: "Register Memory"
+description: Register base.
+fields:
+  r:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  base:
+    field: r
+  segment: {register: !ref isa/registers/SEGMENT/DS}
+variants:
+  - encoding: "000rrrr"

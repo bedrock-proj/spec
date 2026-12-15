@@ -1,0 +1,10 @@
+title: "performance registers"
+description: 'Performance counters that \BedrockRef{isa/instructions/RDPMC} reads by counter ID.'
+width: 64
+register_codes: {COUNTER: availability}
+fields:
+  - {name: COUNTER, bits: 16, selects: register}
+registers:
+  - CYCLE
+  - INSTRET
+  - PTWALK

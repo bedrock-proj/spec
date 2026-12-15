@@ -1,4 +1,0 @@
-display:
-  canonical: must be zero
-definition: >-
-  a requirement that software write zero.

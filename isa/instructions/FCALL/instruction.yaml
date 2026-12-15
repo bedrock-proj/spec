@@ -1,0 +1,42 @@
+title: "Fast Call"
+description: Installs a resident continuation and transfers control.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPC
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+operands:
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/FCALL} calls.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "10000010010001000z"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "FCALL {target}"
+  - encoding: "10000010001eeeeeee"
+    fields:
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "FCALL {target}"
+  - encoding: "10000010010000rrrr"
+    fields:
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "FCALL {target}"

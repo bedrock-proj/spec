@@ -1,0 +1,8 @@
+title: "vector registers"
+width: implementation
+fields:
+  - name: Vn
+    bits: 5
+    selects: register
+registers:
+  - V{n}

@@ -1,0 +1,15 @@
+encoding: {INDEX: 0x0001}
+description: "Vendor, architecture and implementation identifiers."
+layout:
+  pattern: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
+  fields:
+    - name: IMPLEMENTATION_ID
+      letter: I
+      type: code
+    - name: ARCHITECTURE_ID
+      letter: A
+      type: code
+      value: 0
+    - name: VENDOR_ID
+      letter: V
+      type: code

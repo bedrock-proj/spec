@@ -1,8 +1,0 @@
-display:
-  canonical: logical vector lane
-  plural: logical vector lanes
-article: a
-definition: >-
-  one selected-width element. Predicate bit iE governs lane i for an E-byte
-  element within the current VLEN. MAX_VLEN is the reset-stable
-  implementation-selected vector-register width in bits; VSTATUS selects VLEN.

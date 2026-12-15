@@ -1,0 +1,4 @@
+description: "Binary32 multiply"
+operator: multiply
+returns: !ref "c/abi/types#float _Complex"
+parameters: [!ref "c/abi/types#float", !ref "c/abi/types#float", !ref "c/abi/types#float", !ref "c/abi/types#float"]

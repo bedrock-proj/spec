@@ -1,8 +1,0 @@
-encodings:
-  rn_d:
-    pattern: 11101101000011dddd
-    syntax: RDFLAGS Rn(d)
-    fields:
-      d:
-        role: dst
-        type: base.field_types.Rn

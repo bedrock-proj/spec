@@ -1,0 +1,12 @@
+number: 10
+description: "Absolute address in a 16-bit EA payload."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 16
+  signedness: signed
+  overflow: check
+notation: disp16s
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/SPDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}

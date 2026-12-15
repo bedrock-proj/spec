@@ -1,0 +1,12 @@
+description: "Runtime debug-trigger and bank selector."
+encoding: {selector: 0x0400}
+layout:
+  pattern: "______________________________________________BBSSSSSSSSSSSSSSSS"
+  fields:
+    - name: BANK
+      letter: B
+      description: 'Selects the slot of the trigger that \BedrockRef{isa/control_registers/DTRDATA} reads and writes (the bank of a trigger slot).'
+    - name: TRIGGER
+      letter: S
+      description: Selects a trigger.
+reset: 0

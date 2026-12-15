@@ -1,0 +1,49 @@
+title: "Protected Long Call"
+description: 'Writes a protected long return record to the stack and transfers control to a new \BedrockRef{isa/registers/SEGMENT/CS}:\BedrockRef{isa/registers/SPECIAL/PC}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/PROTECTED_LONG_RETURN
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKL
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKH
+operands:
+  segment:
+    description: 'The general register whose whole value is the new \BedrockRef{isa/registers/SEGMENT/CS} value.'
+    role: value
+  target:
+    description: 'The offset of the address that \BedrockRef{isa/instructions/PLCALL} calls.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111100100000010rrrreeeeeee"
+    fields:
+      r:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "PLCALL {segment}, {target}"
+  - encoding: "1000001010ssssdddd"
+    fields:
+      s:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "PLCALL {segment}, {target}"

@@ -1,0 +1,60 @@
+title: "Vector Bitwise AND Reduction"
+description: 'Reduces active integer elements with bitwise AND and writes the scalar result to \BedrockRef{isa/registers/GENERAL#Rn}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The elements that \BedrockRef{isa/instructions/VREDAND} combines.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The general register that receives the result.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111101111110101zz01pppprrrrvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "VREDAND.{size} {govern}, {src}, {dst}"
+  - encoding: "11111110000000101110zz00101pppprrrreeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VREDAND.{size} {govern}, {src}, {dst}"

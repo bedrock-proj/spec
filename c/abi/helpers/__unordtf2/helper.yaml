@@ -1,0 +1,5 @@
+description: "Unordered"
+operator: unordered
+returns: !ref "c/abi/types#long"
+parameters: [!ref "c/abi/types#_Float128", !ref "c/abi/types#_Float128"]
+results: {less: 0, equal: 0, greater: 0, unordered: 1}

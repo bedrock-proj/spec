@@ -1,0 +1,34 @@
+title: "Decrement"
+description: Subtracts 1 from the destination operand.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The value that \BedrockRef{isa/instructions/DEC} decrements, and the location of the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "10100z0001rrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "DEC.{size} {dst}"
+  - encoding: "11100zz1000eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "DEC.{size} {dst}"

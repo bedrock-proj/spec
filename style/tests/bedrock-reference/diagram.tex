@@ -1,0 +1,21 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Diagram Style Test}
+\newcommand{\BedrockRunningTitle}{DIAGRAM TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Diagram Style Test}{}{}
+\BedrockFrontMatter
+\section{Shared Diagrams}
+
+\begin{BedrockDiagram}{0.8in}{1in}{1in}{Uncaptioned TikZ Diagram}
+\draw[bedrockFlowArrow] (0,0) -- (1,0);
+\end{BedrockDiagram}
+
+\begin{BedrockListedDiagram}{0.8in}{1in}{1in}{Listed TikZ Diagram}
+\node[bedrockFlowNode] at (0,0) {Node};
+\end{BedrockListedDiagram}
+
+\BedrockAddressTranslationDiagram
+
+\BedrockRepeatStepsDiagram
+\end{document}

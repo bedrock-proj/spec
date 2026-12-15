@@ -1,0 +1,5 @@
+encoding: {LEAF: 0x0006}
+description: "The number of implemented debug triggers."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - PARAMETERS

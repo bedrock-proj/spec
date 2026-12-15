@@ -1,0 +1,17 @@
+title: "Read Floating-Point Flags"
+description: 'Reads the accrued floating-point exception flags into an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+fflags:
+  read: {collection: !ref isa/registers/STATE/FFLAGS}
+operands:
+  dst:
+    description: 'The general register that receives the value of \BedrockRef{isa/registers/STATE/FFLAGS}.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101001111dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDFFLAGS {dst}"

@@ -1,0 +1,24 @@
+\section{Assembler Contract}\label{bedrock-chapter:assembler_contract}
+
+The default ABI of a Bedrock assembler is \texttt{bedrock-elf}.
+
+\subsection{Strict Mode}\label{bedrock-section:assembler_contract:strict-mode}
+
+In strict mode, an assembler follows these rules:
+\begin{itemize}
+\item It accepts only the source grammar of the Bedrock Programmer's Reference Manual.
+\item It requires an explicit relocation annotation on an ambiguous symbolic operand.
+\item It rejects an encoding that is not canonical.
+\end{itemize}
+
+\subsection{Relaxation}\label{bedrock-section:assembler_contract:relaxation}
+
+An assembler encodes a field whose value it knows with the narrowest payload that holds the value. The assembler
+does not know a value that depends on a relocation. In a section in which it emits
+\BedrockRef{elf/relocations/R_BEDROCK_RELAX}, it also does not know the difference of two addresses when an instruction that
+\BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks or the padding of \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} is between them. For a field whose value it does not know, the assembler uses the payload width that the relocation
+annotation or the code model gives. \nameref{bedrock-section:relocations:linker-relaxation} gives when a static linker may
+then use a narrower payload. It also gives the relocations that the assembler emits for that.
+
+An assembler emits an encoding longer than its required length only when the source requests the length with
+\texttt{LEN n,}.

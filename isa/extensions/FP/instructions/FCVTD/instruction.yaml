@@ -1,0 +1,146 @@
+title: "Convert to Double Precision"
+description: 'Converts signed \BedrockRef{isa/size#B}/\BedrockRef{isa/size#W}/\BedrockRef{isa/size#L}/\BedrockRef{isa/size#Q} integer or \BedrockRef{isa/size#H}/\BedrockRef{isa/size#S} floating-point representations to \BedrockRef{isa/size#D}.'
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'The source is a signaling NaN.'
+      NX:
+        accrued: 'The rounded result is inexact.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FCVTD} converts.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the converted value.'
+    role: value
+    width: !ref isa/size#D
+forms:
+  - encoding: "111110111010001000ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    fixed:
+      - operand: size
+        size: !ref isa/size#H
+    syntax: "FCVTD.{size} {src}, {dst}"
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
+  - encoding: "111110111010001001ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    fixed:
+      - operand: size
+        size: !ref isa/size#S
+    syntax: "FCVTD.{size} {src}, {dst}"
+  - encoding: "1111101110100001zzssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FCVTD.{size} {src}, {dst}"
+  - encoding: "1111101100100zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "FCVTD.{size} {src}, {dst}"
+  - encoding: "111110111000000ddddeeeeeee"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#H
+    syntax: "FCVTD.{size} {src}, {dst}"
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
+  - encoding: "111110111000001ddddeeeeeee"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#S
+    syntax: "FCVTD.{size} {src}, {dst}"
+  - encoding: "111110110111101sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#H
+    syntax: "FCVTD.{size} {src}, {dst}"
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
+  - encoding: "111110110110101sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#S
+    syntax: "FCVTD.{size} {src}, {dst}"

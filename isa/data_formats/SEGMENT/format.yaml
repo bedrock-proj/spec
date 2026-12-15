@@ -1,0 +1,17 @@
+title: "segment register value"
+description: "Base page, span exponent and mantissa, and the mode bit of a segment."
+layout:
+  pattern: "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEEEEEEMMMMMMMB"
+  fields:
+    - name: BASE_PAGE
+      letter: P
+      description: "Unsigned 16-KiB page number from which base is derived."
+    - name: E
+      letter: E
+      description: "Unsigned exponent of the span."
+    - name: M
+      letter: M
+      description: "Unsigned mantissa used to derive span."
+    - name: B
+      letter: B
+      description: "Mode bit of the segment."

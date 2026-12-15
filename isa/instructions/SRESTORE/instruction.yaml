@@ -1,0 +1,20 @@
+title: "Restore Base Supervisor State"
+description: Restores the base supervisor-state record.
+privilege: supervisor
+implicit:
+  - type: memory
+    address: record
+    access: read
+    record: !ref isa/state_records/SUPERVISOR
+operands:
+  record:
+    description: 'Holds the offset of the record in the segment that \BedrockRef{isa/registers/SEGMENT/DS} selects.'
+    role: address
+forms:
+  - encoding: "11101101011011rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SRESTORE {record}"

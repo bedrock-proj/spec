@@ -1,0 +1,18 @@
+title: "Read Time"
+description: Reads one atomic snapshot of the invariant architectural timebase.
+implicit:
+  - type: register
+    register: !ref isa/registers/INTERNAL/TIMEBASE
+operands:
+  dst:
+    description: 'Receives the value of the timebase.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101001000dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDTIME {dst}"

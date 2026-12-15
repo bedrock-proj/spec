@@ -1,0 +1,17 @@
+title: "Long Return"
+description: 'Pops a long return record and atomically restores \BedrockRef{isa/registers/SEGMENT/CS}:\BedrockRef{isa/registers/SPECIAL/PC}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: stack
+    access: read
+    record: !ref isa/stack_records/LONG_RETURN
+forms:
+  - encoding: "0000011"
+    syntax: "LRET"

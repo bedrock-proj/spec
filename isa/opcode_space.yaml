@@ -1,0 +1,28 @@
+events:
+  default: !ref isa/event/EXCEPTION/INVALID_OPCODE
+  reserved_value: !ref isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
+  unavailable: !ref isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
+  operand_relation: !ref isa/event/EXCEPTION/INVALID_OPERAND_RELATION
+  truncated: !ref isa/event/EXCEPTION/TRUNCATED_INSTRUCTION
+class_bits: 8
+spaces:
+  EXTRASHORT:
+    bytes: 1
+  SHORT:
+    bytes: 2
+  MEDIUM:
+    classes: {start: 0, end: 239}
+    bytes: 3
+  LONG:
+    classes: {start: 240, end: 251}
+    bytes: 4
+  EXTRALONG:
+    classes: {start: 252, end: 253}
+    bytes: 5
+  XXLONG:
+    classes: 254
+    bytes: 6
+  CUSTOM:
+    classes: 255
+    bytes: 5
+    assignment: custom

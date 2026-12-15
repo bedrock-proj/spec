@@ -1,0 +1,3 @@
+description: Accrued IEEE 754 floating-point exception flags.
+layout: !ref isa/data_formats/IEEE_FLAGS
+reset: 0

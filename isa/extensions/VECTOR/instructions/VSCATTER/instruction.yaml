@@ -1,0 +1,187 @@
+title: "Resumable Vector Scatter"
+description: Scatters governed vector elements and records the completed elements in a predicate.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the elements that \BedrockRef{isa/instructions/VSCATTER} stores.'
+    role: value
+  completion:
+    description: 'The completion predicate. It records each element that \BedrockRef{isa/instructions/VSCATTER} has stored.'
+    role: value
+  src:
+    description: 'The elements that \BedrockRef{isa/instructions/VSCATTER} stores.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  base:
+    description: 'The general register that gives the base of each element offset.'
+    role: value
+    width: !ref isa/size#Q
+  stride:
+    description: 'The general register that gives the signed distance between the offsets of adjacent elements.'
+    role: value
+    width: !ref isa/size#Q
+  index:
+    description: 'The vector register whose elements give the offset of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  disp:
+    description: 'The displacement that \BedrockRef{isa/instructions/VSCATTER} adds to the offset of each element.'
+    role: address
+forms:
+  - encoding: "111111100000011000zz0bbbbppppccccssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      s:
+        operand: stride
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VSCATTER.{size} {govern}, {completion}, {src}, [{base} + {stride}]"
+    overlaps:
+      - operands: [govern, completion]
+  - encoding: "11111110000001100100000zppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VSCATTER.{size} {govern}, {completion}, {src}, [{index}]"
+    overlaps:
+      - operands: [govern, completion]
+  - encoding: "111111100000011010zzbbbbppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VSCATTER.{size} {govern}, {completion}, {src}, [{base} + {index}]"
+    overlaps:
+      - operands: [govern, completion]
+  - encoding: "111111100000011011zzbbbbppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VSCATTER.{size} {govern}, {completion}, {src}, [{base} + {index} * scale]"
+    overlaps:
+      - operands: [govern, completion]
+  - encoding: "1111111000000111yyzzbbbbppppccccvvvvvxxxxx"
+    fields:
+      y:
+        payload: disp
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    payload:
+      - operand: disp
+        type: displacement
+    syntax: "VSCATTER.{size} {govern}, {completion}, {src}, [{base} + {index} * scale + {disp}]"
+    overlaps:
+      - operands: [govern, completion]

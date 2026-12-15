@@ -1,3 +1,73 @@
-name: Floating-Point Extension
-required_cpuid_flags:
-- FP.cpuid.EXTENSIONS.DIRECTORY.FEATURES.FP
+description: Floating-point instructions.
+availability: !ref isa/cpuid/EXTENSION/DIRECTORY/FEATURES#FP
+registers:
+  - FLOAT
+instructions:
+  - FABS
+  - FADD
+  - FBNDII
+  - FBNDIX
+  - FBNDXI
+  - FBNDXX
+  - FCEIL
+  - FCLASS
+  - FCLR
+  - FCMP
+  - FCOPYSIGN
+  - FCVTB
+  - FCVTD
+  - FCVTH
+  - FCVTL
+  - FCVTQ
+  - FCVTS
+  - FCVTUB
+  - FCVTUD
+  - FCVTUH
+  - FCVTUL
+  - FCVTUQ
+  - FCVTUS
+  - FCVTUW
+  - FCVTW
+  - FDIV
+  - FFLOOR
+  - FGETEXP
+  - FGETMAN
+  - FINT
+  - FMADD
+  - FMAX
+  - FMIN
+  - FMOD
+  - FMOV
+  - FMOVCR
+  - FMOVcc
+  - FMSUB
+  - FMUL
+  - FNEG
+  - FNMADD
+  - FNMSUB
+  - FPOPP
+  - FPUSHP
+  - FREM
+  - FRESTORE
+  - FROUND
+  - FSAVE
+  - FSCALE
+  - FSQRT
+  - FSUB
+  - FTEST
+  - FTRUNC
+  - FXCHG
+  - RDFFLAGS
+  - RDFSTATUS
+  - WRFFLAGS
+  - WRFSTATUS
+ea:
+  - FEA
+data_formats:
+  - CLASS_BITMAP
+  - BINARY16
+  - BINARY32
+  - BINARY64
+  - IEEE_FLAGS
+state_records:
+  - FP_USER

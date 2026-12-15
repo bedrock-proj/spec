@@ -1,0 +1,27 @@
+\BedrockRef{isa/registers/LINK_KEY/LKL} and \BedrockRef{isa/registers/LINK_KEY/LKH} are
+supervisor-only members of the L architectural-state family.
+
+When the combined value is zero, the key is unconfigured. A nonzero key enables the landing checks that the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. A nonzero key also permits the protected call and return
+instructions. Supervisor software moves both halves atomically with
+\BedrockRef{isa/instructions/CFISSAVE} and \BedrockRef{isa/instructions/CFISRESTORE}. A
+change of the key invalidates every protected continuation made with the earlier key.
+
+A protected continuation carries a PA. The PA is a value that the implementation computes from the key,
+the continuation, the value of \BedrockRef{isa/registers/SEGMENT/SS} and the value of
+\BedrockRef{isa/registers/SPECIAL/SP} after the instruction allocates the continuation on the stack, and the domain of
+the continuation. The continuation of a near return is its \BedrockRef{isa/registers/SPECIAL/PC}, and that of a long
+return is its \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS}. Near returns and long
+returns are two separate domains. The implementation defines the construction and the serialization of these inputs. A
+construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each independent
+attempt. A construction gives the same PA on every processor and after every suspend and resume of the same
+architectural context. A construction that also uses other inputs, such as the privilege mode or the address space,
+keeps the same stability for those inputs.
+
+The PA does not distinguish two continuations whose key, continuation, \BedrockRef{isa/registers/SEGMENT/SS},
+\BedrockRef{isa/registers/SPECIAL/SP} and domain are equal. So a protected record that was written earlier at the same
+stack depth authenticates again when software writes it back. The PA does not hide the continuation that it protects.
+
+A protected return authenticates a continuation when its PA is equal to the PA of its continuation with the
+current key, \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP}.

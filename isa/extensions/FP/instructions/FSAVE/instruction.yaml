@@ -1,0 +1,23 @@
+title: "Save Floating-Point State"
+description: Saves the floating-point user-state record.
+fflags:
+  read: {collection: !ref isa/registers/STATE/FFLAGS}
+implicit:
+  - type: memory
+    address: record
+    access: write
+    record: !ref isa/state_records/FP_USER
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  record:
+    description: 'The register that holds the address of the record.'
+    role: address
+forms:
+  - encoding: "11101101011100rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "FSAVE {record}"

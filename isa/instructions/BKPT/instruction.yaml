@@ -1,0 +1,5 @@
+title: "Breakpoint"
+description: Raises the breakpoint exception.
+forms:
+  - encoding: "0000111"
+    syntax: "BKPT"

@@ -1,0 +1,5 @@
+description: "User-return data-segment value."
+encoding: {selector: 0x010B}
+layout: !ref isa/data_formats/SEGMENT
+state: !ref isa/registers/SEGMENT/DS
+reset: 0

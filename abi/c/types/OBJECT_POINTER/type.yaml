@@ -1,5 +1,0 @@
-spelling: "ordinary object pointer"
-call_kind: pointer
-size_bits: 64
-alignment_bytes: 8
-representation: pre_segment_coordinate

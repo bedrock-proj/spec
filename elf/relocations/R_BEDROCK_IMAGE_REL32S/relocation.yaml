@@ -1,0 +1,14 @@
+number: 50
+description: "Offset from the image base in a 32-bit field."
+calculation: "{symbol} + {addend} - {image_base}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: image_rel32s
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {operand: immediate}
+  - {form: !ref isa/ea/EA/IMM}
+  - data

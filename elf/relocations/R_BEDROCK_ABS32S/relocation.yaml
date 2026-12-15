@@ -1,0 +1,10 @@
+number: 3
+description: "Absolute address in a signed 32-bit data field."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: abs32s
+places:
+  - data

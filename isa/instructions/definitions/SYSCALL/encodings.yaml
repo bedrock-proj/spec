@@ -1,4 +1,0 @@
-encodings:
-  plain:
-    pattern: '0000101'
-    syntax: SYSCALL

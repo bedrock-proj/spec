@@ -1,0 +1,1 @@
+relocations: {collection: !ref elf/relocations, list: [R_BEDROCK_ABS32S, R_BEDROCK_IMM32S, R_BEDROCK_DISP32S, R_BEDROCK_BRDISP32S, R_BEDROCK_CALL32S]}

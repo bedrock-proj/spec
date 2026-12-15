@@ -1,0 +1,4 @@
+description: '\BedrockRef{isa/instructions/RDCR} or \BedrockRef{isa/instructions/WRCR} names no control register.'
+encoding: {SELECTOR: 0x40}
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

@@ -1,0 +1,4 @@
+description: "Binary64 multiply"
+operator: multiply
+returns: !ref "c/abi/types#double _Complex"
+parameters: [!ref "c/abi/types#double", !ref "c/abi/types#double", !ref "c/abi/types#double", !ref "c/abi/types#double"]

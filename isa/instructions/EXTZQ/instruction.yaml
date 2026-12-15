@@ -1,0 +1,46 @@
+title: "Zero Extend To Quad"
+description: Zero-extends the selected source width to a quadword destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/EXTZQ} extends.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the extended value.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1111001101zz000sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [B, W, L]}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - encoding: "1111000011zzsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [B, W, L]}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "EXTZQ.{size} {src}, {dst}"

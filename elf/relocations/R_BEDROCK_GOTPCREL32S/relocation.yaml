@@ -1,0 +1,12 @@
+number: 25
+description: "PC-relative address of the GOT slot in a 32-bit displacement or data field."
+calculation: "{got}({symbol}) + {addend} - {place}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: gotpcrel32s
+relaxes_to: {collection: !ref elf/relocations, list: [R_BEDROCK_PCREL32S, R_BEDROCK_CALL32S, R_BEDROCK_BRDISP32S]}
+places:
+  - {form: !ref isa/ea/EA/PCDISP}
+  - data

@@ -1,5 +1,0 @@
-generator: generator.py
-depends-on:
-- systemverilog-package
-outputs:
-  evaluator: rtl/bedrock_condition_eval.sv

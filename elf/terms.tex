@@ -1,0 +1,34 @@
+\newglossaryentry{ELF_ABI}{
+  name={ELF ABI},
+  description={The contract that language bindings and loaders share for ELF files, relocation, dynamic linking,
+    thread-local storage and code models.}}
+
+\newglossaryentry{PRE_SEGMENT_VIRTUAL_ADDRESS}{
+  name={pre-segment virtual address},
+  description={An address before segment pre-translation. ELF symbols, relocations, ordinary function addresses and
+    ordinary data pointers hold such addresses.}}
+
+\newglossaryentry{LOAD_BASE}{
+  name={load base},
+  description={The run-time address that a loader adds to the symbol values and relative relocations of a shared or
+    position-independent image that it loads.}}
+
+\newglossaryentry{LINKAGE_DOMAIN}{
+  name={ABI-visible linkage domain},
+  description={The region where each ordinary ELF code address is a near-call entry point. Pre-segment coordinates alone
+    give that entry point.}}
+
+\newglossaryentry{NEAR_CALL_ENTRY_ADDRESS}{
+  name={near-call entry address},
+  description={A pre-segment code address that a \BedrockRef{isa/instructions/CALL} in the current linkage domain can
+    reach and a \BedrockRef{isa/instructions/RET} can return from.}}
+
+\newglossaryentry{veneer}{
+  name={veneer},
+  description={A near-call entry that a linker or loader supplies for a transfer that an ordinary
+    \BedrockRef{isa/instructions/CALL} cannot make.}}
+
+\newglossaryentry{CODE_MODEL}{
+  name={code model},
+  description={A set of assumptions about placement and relocation. Code generation uses them to choose between direct
+    displacements, the GOT and the PLT, and full-width addresses.}}

@@ -1,0 +1,65 @@
+title: "Approximate Floating-Point Natural Log Plus One"
+description: 'Approximates $\ln(1 + x)$, with $-1$ as the divide-by-zero boundary.'
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'The source is a signaling NaN, or the source is less than $-1$.'
+      DZ:
+        accrued: 'The source is $-1$.'
+      UF:
+        accrued: 'The result is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero.'
+      NX:
+        accrued: 'The result is not equal to the exact value of the reference function, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero.'
+accuracy_contract:
+  encoding: {INDEX: 0x11}
+  reference: '$\ln(1 + x)$, without an intermediate rounded addition'
+  domain: 'finite $x \ge -1$ and positive infinity after DAZ; $-1$ is the DZ boundary'
+  special_values:
+    - 'Source below $-1$: the result is the default NaN.'
+    - 'Positive infinity: the result is $+\infty$.'
+  anchors:
+    - source: '+0'
+      result: {dst: '+0'}
+    - source: '-0'
+      result: {dst: '-0'}
+    - source: '-1'
+      result: {dst: '-\infty'}
+  properties:
+    - monotonic: nondecreasing
+      over: '(-1, +\infty)'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The source value $x$ of the reference function.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the approximation.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111100111z0100111ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FLOGNP1A.{size} {src}, {dst}"

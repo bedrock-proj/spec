@@ -1,0 +1,4 @@
+description: "Binary128 to unsigned 32-bit"
+operator: convert
+returns: !ref "c/abi/types#unsigned int"
+parameters: [!ref "c/abi/types#_Float128"]

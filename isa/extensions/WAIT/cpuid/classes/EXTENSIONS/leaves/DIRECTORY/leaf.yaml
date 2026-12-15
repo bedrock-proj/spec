@@ -1,7 +1,0 @@
-name: Extension Directory
-extends: base.cpuid.EXTENSIONS.DIRECTORY
-queries:
-- id: FEATURES
-  index: 1
-  fields:
-  - {id: WAIT, lsb: 4, bits: 1}

@@ -1,0 +1,11 @@
+title: "general-purpose registers"
+width: 64
+fields:
+  - name: Rn
+    bits: 4
+    selects: register
+  - name: PAIRn
+    bits: 3
+    selects: pair
+registers:
+  - R{n}

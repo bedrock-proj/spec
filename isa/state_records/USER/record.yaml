@@ -1,0 +1,16 @@
+title: "base user-state record"
+align: 8
+slots:
+  - registers:
+      collection: !ref isa/registers/GENERAL
+      range:
+        start: R0
+        end: R15
+  - registers:
+      collection: !ref isa/registers/SEGMENT
+      range:
+        start: GS0
+        end: GS4
+  - registers: !ref isa/registers/STATE/FLAGS
+  - registers: !ref isa/registers/LINK/LPC
+  - registers: !ref isa/registers/LINK/LPA

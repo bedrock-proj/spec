@@ -1,0 +1,11 @@
+number: 16
+description: "PC-relative address in a 64-bit displacement or data field."
+calculation: "{symbol} + {addend} - {place}"
+field:
+  bits: 64
+  signedness: signed
+  overflow: wrap
+notation: pcrel64
+places:
+  - {form: !ref isa/ea/EA/PCDISP}
+  - data

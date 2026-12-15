@@ -1,0 +1,16 @@
+title: "Invalidate Data Cache"
+description: Invalidates one data-cache maintenance block.
+privilege: supervisor
+operands:
+  address:
+    description: 'A byte of the cache-maintenance block that \BedrockRef{isa/instructions/INVDCACHE} operates on. \BedrockRef{isa/instructions/INVDCACHE} uses only its address.'
+    role: address
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101000100eeeeeee"
+    fields:
+      e:
+        operand: address
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "INVDCACHE {address}"

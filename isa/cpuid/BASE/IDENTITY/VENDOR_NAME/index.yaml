@@ -1,0 +1,8 @@
+encoding: {INDEX: {start: 0x0003, end: 0x000A}}
+description: "64-byte vendor name, eight UTF-8 bytes per index in increasing index order."
+layout:
+  pattern: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  fields:
+    - name: BYTES
+      letter: B
+      type: number

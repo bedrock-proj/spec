@@ -1,8 +1,0 @@
-encodings:
-  rn_s:
-    pattern: 11101101001100ssss
-    syntax: WRFLAGS Rn(s)
-    fields:
-      s:
-        role: src
-        type: base.field_types.Rn

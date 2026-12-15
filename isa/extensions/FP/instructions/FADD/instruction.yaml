@@ -1,0 +1,63 @@
+title: "Floating-Point Add"
+description: Adds the source operand to the destination operand.
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand is a signaling NaN, or \texttt{dst} and \texttt{src} are infinities of opposite signs.'
+      OF:
+        accrued: 'The rounded result overflows, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}.'
+      UF:
+        accrued: 'The rounded result is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}.'
+      NX:
+        accrued: 'The rounded result is inexact or overflows, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FADD} adds to \texttt{dst}.'
+    role: value
+    width: size
+  dst:
+    description: 'The first operand, and the register that receives the sum.'
+    role: value
+    width: size
+forms:
+  - encoding: "101000z010ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FADD.{size} {src}, {dst}"
+  - encoding: "1111100100z0010ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FADD.{size} {src}, {dst}"

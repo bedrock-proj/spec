@@ -1,0 +1,43 @@
+title: "Clear"
+description: Writes zero to the selected-width destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The location that \BedrockRef{isa/instructions/CLR} writes 0 to.'
+    role: value
+    width: size
+forms:
+  - encoding: "111rrrr"
+    fields:
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "CLR.{size} {dst}"
+  - encoding: "1011000000rrrr"
+    fields:
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#L
+    syntax: "CLR.{size} {dst}"
+  - encoding: "11100zz0111eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "CLR.{size} {dst}"

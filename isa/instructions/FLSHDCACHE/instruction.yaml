@@ -1,0 +1,16 @@
+title: "Flush Data Cache"
+description: Writes back and invalidates one cache-maintenance block.
+privilege: supervisor
+operands:
+  address:
+    description: 'A byte of the cache-maintenance block that \BedrockRef{isa/instructions/FLSHDCACHE} operates on. \BedrockRef{isa/instructions/FLSHDCACHE} uses only its address.'
+    role: address
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101000011eeeeeee"
+    fields:
+      e:
+        operand: address
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "FLSHDCACHE {address}"

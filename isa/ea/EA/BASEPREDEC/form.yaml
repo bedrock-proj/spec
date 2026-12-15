@@ -1,0 +1,13 @@
+title: "Default-Segment Base with Autoupdate"
+description: "Register base with predecrement."
+variants:
+  - encoding: "1bbbb101"
+fields:
+  b:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  base:
+    field: b
+    update: pre_dec
+  segment: {register: !ref isa/registers/SEGMENT/DS}

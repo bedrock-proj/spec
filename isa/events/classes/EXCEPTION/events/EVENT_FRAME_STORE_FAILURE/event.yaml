@@ -1,7 +1,0 @@
-name: Event Frame Store Failure
-summary: Delivery fails while storing the complete architectural event frame.
-code: 0x7b
-family: EVENT_DELIVERY_FAILURE
-frame: auxiliary
-payload: [FAILED_EVENT_CODE, FAULT_EA, FAULT_LINEAR]
-

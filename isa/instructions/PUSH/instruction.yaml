@@ -1,0 +1,34 @@
+title: "Push"
+description: 'Pushes one \BedrockRef{isa/registers/GENERAL#Rn} register value, \BedrockRef{isa/registers/SEGMENT#SREG} value, or the current \BedrockRef{isa/registers/SEGMENT/CS} value onto the stack.'
+repeat: {repcc: src}
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/VALUE
+operands:
+  src:
+    description: 'The register whose value \BedrockRef{isa/instructions/PUSH} writes to stack memory.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "0001101"
+    fixed:
+      - operand: src
+        register: !ref isa/registers/SEGMENT/CS
+    syntax: "PUSH {src}"
+  - encoding: "011rrrr"
+    fields:
+      r:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "PUSH {src}"
+  - encoding: "10111000001sss"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/SEGMENT#SREG
+    syntax: "PUSH {src}"

@@ -1,5 +1,0 @@
-display:
-  canonical: temporary operand-evaluation state
-article: a
-definition: >-
-  a working copy used during operand evaluation.

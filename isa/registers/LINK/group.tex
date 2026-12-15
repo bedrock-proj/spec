@@ -1,0 +1,22 @@
+The meaning of \BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} values depends on
+\BedrockRef{isa/registers/LINK/LPA#A} and \BedrockRef{isa/registers/LINK/LPA#PA}:
+\begin{itemize}
+\item When \BedrockRef{isa/registers/LINK/LPA#A} is 0, no resident continuation is active.
+\item When \BedrockRef{isa/registers/LINK/LPA#A} is 1 and \BedrockRef{isa/registers/LINK/LPA#PA} is 0,
+\BedrockRef{isa/registers/LINK/LPC} holds an unauthenticated \BedrockRef{isa/instructions/FCALL} continuation.
+\item When \BedrockRef{isa/registers/LINK/LPA#A} is 1 and \BedrockRef{isa/registers/LINK/LPA#PA} is not 0,
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA#PA} together hold an authenticated
+\BedrockRef{isa/instructions/FPCALL} continuation.
+\end{itemize}
+Base instructions interpret \BedrockRef{isa/registers/LINK/LPA#A}. \BedrockRef{isa/instructions/SAVE} and
+\BedrockRef{isa/instructions/RESTORE} keep the complete value of \BedrockRef{isa/registers/LINK/LPA}.
+
+Every taken call and every long return requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0. The check comes before
+the instruction accesses its target or the stack. A \BedrockRef{isa/instructions/CALLcc} whose condition is false does
+not check \BedrockRef{isa/registers/LINK/LPA#A}. \BedrockRef{isa/instructions/CLRLINK} clears
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} atomically. Event entry and \BedrockRef{isa/instructions/ERET} keep all L state.
+
+An event prologue that can make calls makes none until it has saved the interrupted \BedrockRef{isa/registers/LINK/LPC}
+and \BedrockRef{isa/registers/LINK/LPA} and has run \BedrockRef{isa/instructions/CLRLINK}. After the epilogue restores
+an active value, it runs \BedrockRef{isa/instructions/ERET} with no taken call in between. Supervisor-origin, nested and
+non-maskable events follow the same order.

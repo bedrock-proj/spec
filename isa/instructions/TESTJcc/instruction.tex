@@ -1,0 +1,28 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/TESTJcc} computes the bitwise AND of \texttt{lhs} and \texttt{rhs} at the selected size. It
+finds the values of \BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#N}, \BedrockRef{isa/registers/STATE/FLAGS#C} and \BedrockRef{isa/registers/STATE/FLAGS#V} that \BedrockRef{isa/instructions/TEST} writes for
+the same operands. It tests the condition that \texttt{cc} selects on these values, as the
+\nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives.
+\BedrockRef{isa/instructions/TESTJcc} does not write the result of the AND.
+
+When the condition is true, \BedrockRef{isa/instructions/TESTJcc} writes the address of the
+\BedrockRef{isa/instructions/TESTJcc} instruction plus the displacement of \texttt{target}, modulo $2^{64}$, to
+\BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
+next instruction. \BedrockRef{isa/instructions/TESTJcc} is a direct control transfer and does not change
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+For example, \BedrockRef{isa/instructions/TESTJcc} with the condition \BedrockRef{isa/condition_code#EQ} is at \texttt{0x1000}, and its
+displacement is $-\texttt{0x20}$. \texttt{lhs} holds \texttt{0x00000000000001F0}, and \texttt{rhs} holds
+\texttt{0x000000000000010F}. At the size \BedrockRef{isa/size#Q}, the AND is \texttt{0x100}, \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0 and \BedrockRef{isa/condition_code#EQ} is
+false, so execution continues at the next instruction. At the size \BedrockRef{isa/size#B}, the AND of \texttt{0xF0} and
+\texttt{0x0F} is 0, \BedrockRef{isa/registers/STATE/FLAGS#Z} is 1 and \BedrockRef{isa/condition_code#EQ} is true, so \BedrockRef{isa/instructions/TESTJcc} writes
+\texttt{0x0FE0} to \BedrockRef{isa/registers/SPECIAL/PC}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/TESTJcc} raises no event of its own. The control transfer does not check the new
+\BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks the new
+\BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an exception of the instruction at the new
+\BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

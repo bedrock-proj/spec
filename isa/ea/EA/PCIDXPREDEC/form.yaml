@@ -1,0 +1,15 @@
+title: "Program-Counter Indexed"
+description: "Current instruction address and predecremented scaled index."
+variants:
+  - encoding: "100010110001iiii"
+fields:
+  i:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/PC
+  index:
+    field: i
+    update: pre_dec
+  segment: {register: !ref isa/registers/SEGMENT/CS}

@@ -1,0 +1,9 @@
+slots:
+  - name: FRAME_CONTROL
+    layout:
+      pattern: "__________________________________________________L_____________"
+      fields:
+        - name: SAVED_LANDING_PENDING
+          letter: L
+          role: value
+          state: !ref isa/registers/HIDDEN/LANDING_PENDING

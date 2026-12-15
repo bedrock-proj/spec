@@ -1,0 +1,20 @@
+title: "Vector Clear"
+description: Writes 0 to every bit of the destination vector register.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  dst:
+    description: 'The vector register that \BedrockRef{isa/instructions/VCLR} clears.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+forms:
+  - encoding: "111110100110100000000vvvvv"
+    fields:
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VCLR {dst}"

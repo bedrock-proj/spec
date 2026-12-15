@@ -1,0 +1,191 @@
+title: "Resumable Vector Gather"
+description: Gathers governed vector elements and records the completed elements in a predicate.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the elements that \BedrockRef{isa/instructions/VGATHER} loads.'
+    role: value
+  completion:
+    description: 'The completion predicate. It records each element that \BedrockRef{isa/instructions/VGATHER} has loaded.'
+    role: value
+  dst:
+    description: 'The vector register that receives the loaded elements.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  base:
+    description: 'The general register that gives the base of each element offset.'
+    role: value
+    width: !ref isa/size#Q
+  stride:
+    description: 'The general register that gives the signed distance between the offsets of adjacent elements.'
+    role: value
+    width: !ref isa/size#Q
+  index:
+    description: 'The vector register whose elements give the offset of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  disp:
+    description: 'The displacement that \BedrockRef{isa/instructions/VGATHER} adds to the offset of each element.'
+    role: address
+forms:
+  - encoding: "111111100000010000zz0bbbbppppccccssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      s:
+        operand: stride
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {stride}], {dst}"
+    overlaps:
+      - operands: [govern, completion]
+  - encoding: "11111110000001000100000zppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VGATHER.{size} {govern}, {completion}, [{index}], {dst}"
+    overlaps:
+      - operands: [govern, completion]
+      - operands: [index, dst]
+  - encoding: "111111100000010010zzbbbbppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index}], {dst}"
+    overlaps:
+      - operands: [govern, completion]
+      - operands: [index, dst]
+  - encoding: "111111100000010011zzbbbbppppccccvvvvvxxxxx"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index} * scale], {dst}"
+    overlaps:
+      - operands: [govern, completion]
+      - operands: [index, dst]
+  - encoding: "1111111000000101yyzzbbbbppppccccvvvvvxxxxx"
+    fields:
+      y:
+        payload: disp
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      b:
+        operand: base
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      c:
+        operand: completion
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      x:
+        operand: index
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    payload:
+      - operand: disp
+        type: displacement
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index} * scale + {disp}], {dst}"
+    overlaps:
+      - operands: [govern, completion]
+      - operands: [index, dst]

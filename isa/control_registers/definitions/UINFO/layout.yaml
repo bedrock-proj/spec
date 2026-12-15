@@ -1,3 +1,0 @@
-bits: 64
-fields:
-- {id: EVENT_CODE, lsb: 0, bits: 32, summary: Outer user-origin architectural event code.}

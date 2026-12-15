@@ -1,0 +1,9 @@
+number: 64
+description: "Sets an 8-bit label difference to an address."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 8
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

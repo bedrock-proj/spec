@@ -1,0 +1,14 @@
+number: 51
+description: "Offset from the image base in a 64-bit field."
+calculation: "{symbol} + {addend} - {image_base}"
+field:
+  bits: 64
+  signedness: signed
+  overflow: wrap
+notation: image_rel64
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {operand: immediate}
+  - {form: !ref isa/ea/EA/IMM}
+  - data

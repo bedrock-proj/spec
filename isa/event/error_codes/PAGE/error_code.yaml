@@ -1,0 +1,14 @@
+title: "page error code"
+description: "Access context of an address-translation or physical-access event."
+layout:
+  format: !ref isa/data_formats/ACCESS_CONTEXT
+  pattern: "______________________________________LE________________________"
+  fields:
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_LINEAR]}
+    - name: FAULT_EA_VALID
+      letter: E
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_EA]}

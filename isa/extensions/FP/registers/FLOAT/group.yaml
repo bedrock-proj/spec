@@ -1,0 +1,11 @@
+title: "floating-point registers"
+width: 64
+fields:
+  - name: Fn
+    bits: 4
+    selects: register
+  - name: FPAIRn
+    bits: 3
+    selects: pair
+registers:
+  - F{n}

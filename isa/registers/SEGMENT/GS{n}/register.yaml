@@ -1,0 +1,8 @@
+array:
+  n:
+    start: 0
+    end: 4
+description: "General segment register."
+encoding: {SREG: {start: 0b011}}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

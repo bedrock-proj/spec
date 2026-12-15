@@ -1,0 +1,16 @@
+title: "Synchronize Caches"
+description: Synchronizes one cache-maintenance block for local instruction fetch.
+privilege: supervisor
+operands:
+  address:
+    description: 'A byte of the cache-maintenance block that \BedrockRef{isa/instructions/SYNCCACHE} operates on.'
+    role: address
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101010000eeeeeee"
+    fields:
+      e:
+        operand: address
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "SYNCCACHE {address}"

@@ -1,5 +1,26 @@
-name: Approximate Transcendental Floating-Point Extension
-requires:
-- FP
-required_cpuid_flags:
-- FPTRANSA.cpuid.EXTENSIONS.DIRECTORY.FEATURES.FPTRANSA
+description: Approximate floating-point transcendental instructions.
+availability: !ref isa/cpuid/EXTENSION/DIRECTORY/FEATURES#FPTRANSA
+depends: {collection: !ref isa/extensions, list: [FP]}
+accuracy_contracts:
+  index: !ref isa/cpuid/EXTENSION/FPTRANSA/CONTRACT
+  fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+instructions:
+  - FACOSA
+  - FASINA
+  - FATANA
+  - FATANHA
+  - FCOSA
+  - FCOSHA
+  - FETOXA
+  - FETOXM1A
+  - FLOG10A
+  - FLOG2A
+  - FLOGNA
+  - FLOGNP1A
+  - FSINA
+  - FSINCOSA
+  - FSINHA
+  - FTANA
+  - FTANHA
+  - FTENTOXA
+  - FTWOTOXA

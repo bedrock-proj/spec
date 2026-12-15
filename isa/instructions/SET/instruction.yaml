@@ -1,0 +1,16 @@
+title: "Set True"
+description: Writes integer one to the destination operand.
+repeat: {repcc: dst}
+operands:
+  dst:
+    description: 'The register that receives 1.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1000000000rrrr"
+    fields:
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SET {dst}"

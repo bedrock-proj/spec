@@ -1,0 +1,16 @@
+title: "Prefetch"
+description: Hints that the program reads the byte at the effective address soon.
+repeat: rep
+operands:
+  src:
+    description: 'The byte that \BedrockRef{isa/instructions/PREFETCH} names for the hint. \BedrockRef{isa/instructions/PREFETCH} uses only its address.'
+    role: address
+    width: !ref isa/size#B
+forms:
+  - encoding: "11101001000eeeeeee"
+    fields:
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "PREFETCH {src}"

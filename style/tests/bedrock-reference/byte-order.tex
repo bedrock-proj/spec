@@ -1,0 +1,21 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Byte-Order Style Test}
+\newcommand{\BedrockRunningTitle}{BYTE-ORDER TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Byte-Order Style Test}{}{}
+\BedrockFrontMatter
+\section{Byte Order Diagrams}
+
+\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a 32-Bit Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
+\BedrockByteCell{$V[7..0]$}{A+0}
+\BedrockByteCell{$V[15..8]$}{A+1}
+\BedrockByteCell{$V[23..16]$}{A+2}
+\BedrockByteCell{$V[31..24]$}{A+3}
+\end{BedrockListedByteOrderDiagram}
+
+\begin{BedrockByteOrderDiagram}{16-Bit Unlisted Byte Order}{byte}{offset}{increasing offsets}{low byte}{high byte}
+\BedrockByteCell{$V[7..0]$}{+0}
+\BedrockByteCell{$V[15..8]$}{+1}
+\end{BedrockByteOrderDiagram}
+\end{document}

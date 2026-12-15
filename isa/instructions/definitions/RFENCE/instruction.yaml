@@ -1,5 +1,0 @@
-name: Read Fence
-summary: Order prior reads before later reads.
-route: core_control
-privileged: false
-operands: {}

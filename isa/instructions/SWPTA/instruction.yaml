@@ -1,0 +1,29 @@
+title: "Switch Page Table With Context"
+description: Switches the page table and enables address-space context matching.
+privilege: supervisor
+implicit:
+  - type: register
+    register: !ref isa/control_registers/PTCR
+  - type: register
+    register: !ref isa/control_registers/ASCR
+operands:
+  page_table:
+    description: 'The new value of \BedrockRef{isa/control_registers/PTCR}.'
+    role: value
+    width: !ref isa/size#Q
+  context:
+    description: 'The ASID of the new address-space context.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "1100000110ppppaaaa"
+    fields:
+      p:
+        operand: page_table
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      a:
+        operand: context
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SWPTA {page_table}, {context}"

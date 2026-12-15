@@ -1,0 +1,12 @@
+description: "Indirect interrupt-file bank and slot selector."
+encoding: {selector: 0x0303}
+layout:
+  pattern: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
+  fields:
+    - name: BANK
+      letter: B
+      description: 'View of the selected slot through \BedrockRef{isa/control_registers/IDATA}.'
+    - name: SLOT
+      letter: W
+      description: Selected 64-identity slot.
+reset: 0

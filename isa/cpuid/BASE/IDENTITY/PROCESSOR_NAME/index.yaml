@@ -1,0 +1,8 @@
+encoding: {INDEX: {start: 0x000B, end: 0x0012}}
+description: "64-byte processor name, eight UTF-8 bytes per index in increasing index order."
+layout:
+  pattern: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  fields:
+    - name: BYTES
+      letter: B
+      type: number

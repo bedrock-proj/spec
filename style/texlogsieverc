@@ -1,0 +1,11 @@
+minlevel=warning
+set-to-level-warning=Warning:
+set-to-level-warning=Underfull
+set-to-level-warning=Missing character
+no-summary
+no-file-banner
+no-page-delay
+no-shipouts
+no-heartbeat
+no-tips
+no-color

@@ -1,0 +1,5 @@
+encoding: {LEAF: 0x0001}
+description: "Optional base-instruction bits."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - FEATURES

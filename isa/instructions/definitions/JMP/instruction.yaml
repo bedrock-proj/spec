@@ -1,9 +1,0 @@
-name: Jump
-summary: Transfers control to the target address.
-route: control_flow
-privileged: false
-operands:
-  target:
-    role: control_target
-    access: read
-    value_type: integer

@@ -1,0 +1,115 @@
+title: "Move"
+description: Copies the source operand to the destination operand.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOV} copies.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the value.'
+    role: value
+    width: size
+forms:
+  - encoding: "101rrrr"
+    fields:
+      r:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+      - operand: dst
+        register: !ref isa/registers/SPECIAL/SP
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "110rrrr"
+    fields:
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+      - operand: src
+        register: !ref isa/registers/SPECIAL/SP
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "00000zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "10011zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "00000zzsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "01000zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOV.{size} {src}, {dst}"
+  - encoding: "1111000100zzsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOV.{size} {src}, {dst}"

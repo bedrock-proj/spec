@@ -1,0 +1,33 @@
+title: "floating-point user-state record"
+align: 64
+slots:
+  - registers:
+      collection: !ref isa/registers/FLOAT
+      range:
+        start: F0
+        end: F15
+  - registers: !ref isa/registers/STATE/FFLAGS
+  - registers: !ref isa/registers/STATE/FSTATUS
+  - name: PRESENCE
+    layout:
+      pattern: "______________________________________________sfFFFFFFFFFFFFFFFF"
+      fields:
+        - name: F
+          letter: F
+          role: presence
+          registers:
+            collection: !ref isa/registers/FLOAT
+            range:
+              start: F0
+              end: F15
+          initial: 0
+        - name: FFLAGS
+          letter: f
+          role: presence
+          registers: !ref isa/registers/STATE/FFLAGS
+          initial: 0
+        - name: FSTATUS
+          letter: s
+          role: presence
+          registers: !ref isa/registers/STATE/FSTATUS
+          initial: 0

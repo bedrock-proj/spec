@@ -1,0 +1,55 @@
+title: "Segment Load Effective Address"
+description: 'Computes the segment pre-translation of an offset and reports a bounds failure in \BedrockRef{isa/registers/STATE/FLAGS}.'
+repeat: {repcc: computed}
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: zero
+      N: zero
+      C: zero
+      V:
+        computed: '1 when the bounds check fails; otherwise 0.'
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The offset whose segment pre-translation \BedrockRef{isa/instructions/SEGLEA} calculates.'
+    role: address
+    width: !ref isa/size#Q
+  dst:
+    description: 'Receives the linear address when the segment covers the offset.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1111001000zz000ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SEGLEA.{size} {src}, {dst}"
+  - encoding: "11000zz000ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SEGLEA.{size} {src}, {dst}"

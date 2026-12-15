@@ -1,6 +1,0 @@
-name: Reserved Instruction Encoding
-summary: An assigned instruction form uses a reserved field value or reserved encoding combination.
-code: 0x12
-family: INSTRUCTION_VALIDATION
-frame: basic
-

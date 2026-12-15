@@ -1,0 +1,19 @@
+title: "Predicate Clear"
+description: Writes 0 to every bit of the predicate register.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  dst:
+    description: 'The predicate register that \BedrockRef{isa/instructions/PFALSE} clears.'
+    role: value
+forms:
+  - encoding: "1111101001110000000001pppp"
+    fields:
+      p:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    syntax: "PFALSE {dst}"

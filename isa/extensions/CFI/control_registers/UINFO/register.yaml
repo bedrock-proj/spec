@@ -1,0 +1,7 @@
+layout:
+  pattern: "_______________________________L________________________________"
+  fields:
+    - name: SAVED_LANDING_PENDING
+      letter: L
+      state: !ref isa/registers/HIDDEN/LANDING_PENDING
+      description: '\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} state of the outer user-origin context.'

@@ -1,0 +1,194 @@
+title: "Floating-Point Move Constant"
+description: Writes the constant that an unsigned 8-bit ID selects, in the selected format.
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The F register that receives the constant.'
+    role: value
+    width: size
+  fconst_id:
+    description: 'The ID of the constant that \BedrockRef{isa/instructions/FMOVCR} writes.'
+    role: value
+forms:
+  - encoding: "11101100100z00dddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    payload:
+      - operand: fconst_id
+        type: float_constant
+        bytes: 1
+        values:
+          - name: ZERO
+            value: 0x00
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x00000000, D: 0x0000000000000000}}
+            description: '$+0$'
+          - name: NEG_ZERO
+            value: 0x01
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x80000000, D: 0x8000000000000000}}
+            description: '$-0$'
+          - name: ONE
+            value: 0x02
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F800000, D: 0x3FF0000000000000}}
+            description: '$1$'
+          - name: NEG_ONE
+            value: 0x03
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xBF800000, D: 0xBFF0000000000000}}
+            description: '$-1$'
+          - name: HALF
+            value: 0x04
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F000000, D: 0x3FE0000000000000}}
+            description: '$1/2$'
+          - name: NEG_HALF
+            value: 0x05
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xBF000000, D: 0xBFE0000000000000}}
+            description: '$-1/2$'
+          - name: TWO
+            value: 0x06
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x40000000, D: 0x4000000000000000}}
+            description: '$2$'
+          - name: NEG_TWO
+            value: 0x07
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xC0000000, D: 0xC000000000000000}}
+            description: '$-2$'
+          - name: TEN
+            value: 0x08
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x41200000, D: 0x4024000000000000}}
+            description: '$10$'
+          - name: NEG_TEN
+            value: 0x09
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xC1200000, D: 0xC024000000000000}}
+            description: '$-10$'
+          - name: PI
+            value: 0x10
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x40490FDB, D: 0x400921FB54442D18}}
+            description: '$\pi$'
+          - name: PI_2
+            value: 0x11
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3FC90FDB, D: 0x3FF921FB54442D18}}
+            description: '$\pi/2$'
+          - name: PI_4
+            value: 0x12
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F490FDB, D: 0x3FE921FB54442D18}}
+            description: '$\pi/4$'
+          - name: TWO_PI
+            value: 0x13
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x40C90FDB, D: 0x401921FB54442D18}}
+            description: '$2\pi$'
+          - name: INV_PI
+            value: 0x14
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3EA2F983, D: 0x3FD45F306DC9C883}}
+            description: '$1/\pi$'
+          - name: TWO_INV_PI
+            value: 0x15
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F22F983, D: 0x3FE45F306DC9C883}}
+            description: '$2/\pi$'
+          - name: SQRT2
+            value: 0x16
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3FB504F3, D: 0x3FF6A09E667F3BCD}}
+            description: '$\sqrt{2}$'
+          - name: SQRT1_2
+            value: 0x17
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F3504F3, D: 0x3FE6A09E667F3BCD}}
+            description: '$1/\sqrt{2}$'
+          - name: E
+            value: 0x18
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x402DF854, D: 0x4005BF0A8B145769}}
+            description: '$\mathrm{e}$'
+          - name: LOG2E
+            value: 0x19
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3FB8AA3B, D: 0x3FF71547652B82FE}}
+            description: '$\log_2 \mathrm{e}$'
+          - name: LOG10E
+            value: 0x1A
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3EDE5BD9, D: 0x3FDBCB7B1526E50E}}
+            description: '$\log_{10} \mathrm{e}$'
+          - name: LN2
+            value: 0x1B
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3F317218, D: 0x3FE62E42FEFA39EF}}
+            description: '$\ln 2$'
+          - name: LN10
+            value: 0x1C
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x40135D8E, D: 0x40026BB1BBB55516}}
+            description: '$\ln 10$'
+          - name: LOG2_10
+            value: 0x1D
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x40549A78, D: 0x400A934F0979A371}}
+            description: '$\log_2 10$'
+          - name: LOG10_2
+            value: 0x1E
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x3E9A209B, D: 0x3FD34413509F79FF}}
+            description: '$\log_{10} 2$'
+          - name: INF
+            value: 0x20
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x7F800000, D: 0x7FF0000000000000}}
+            description: '$+\infty$'
+          - name: NEG_INF
+            value: 0x21
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xFF800000, D: 0xFFF0000000000000}}
+            description: '$-\infty$'
+          - name: QNAN
+            value: 0x22
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x7FC00000, D: 0x7FF8000000000000}}
+            description: 'Default NaN'
+          - name: NEG_QNAN
+            value: 0x23
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xFFC00000, D: 0xFFF8000000000000}}
+            description: 'Default NaN with $S = 1$'
+          - name: SNAN
+            value: 0x24
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x7F800001, D: 0x7FF0000000000001}}
+            description: 'Signaling NaN with $S = 0$ and $T = 1$'
+          - name: NEG_SNAN
+            value: 0x25
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xFF800001, D: 0xFFF0000000000001}}
+            description: 'Signaling NaN with $S = 1$ and $T = 1$'
+          - name: MAX
+            value: 0x26
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x7F7FFFFF, D: 0x7FEFFFFFFFFFFFFF}}
+            description: '$(2 - \varepsilon) \times 2^{e_{\max}}$'
+          - name: NEG_MAX
+            value: 0x27
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0xFF7FFFFF, D: 0xFFEFFFFFFFFFFFFF}}
+            description: '$-(2 - \varepsilon) \times 2^{e_{\max}}$'
+          - name: MIN_NORMAL
+            value: 0x28
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x00800000, D: 0x0010000000000000}}
+            description: '$2^{e_{\min}}$'
+          - name: NEG_MIN_NORMAL
+            value: 0x29
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x80800000, D: 0x8010000000000000}}
+            description: '$-2^{e_{\min}}$'
+          - name: MIN_SUBNORMAL
+            value: 0x2A
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x00000001, D: 0x0000000000000001}}
+            description: '$\varepsilon \times 2^{e_{\min}}$'
+          - name: NEG_MIN_SUBNORMAL
+            value: 0x2B
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x80000001, D: 0x8000000000000001}}
+            description: '$-\varepsilon \times 2^{e_{\min}}$'
+          - name: EPSILON
+            value: 0x2C
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x34000000, D: 0x3CB0000000000000}}
+            description: '$\varepsilon$'
+          - name: MAX_SUBNORMAL
+            value: 0x2D
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x007FFFFF, D: 0x000FFFFFFFFFFFFF}}
+            description: '$(1 - \varepsilon) \times 2^{e_{\min}}$'
+          - name: NEG_MAX_SUBNORMAL
+            value: 0x2E
+            bits: {collection: !ref isa/size#SIZE_SD, map: {S: 0x807FFFFF, D: 0x800FFFFFFFFFFFFF}}
+            description: '$-(1 - \varepsilon) \times 2^{e_{\min}}$'
+    syntax: "FMOVCR.{size} {fconst_id}, {dst}"

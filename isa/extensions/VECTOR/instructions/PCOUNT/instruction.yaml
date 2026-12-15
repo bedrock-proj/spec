@@ -1,0 +1,32 @@
+title: "Predicate Population Count"
+description: Counts the set significant positions for the selected element size.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The predicate whose predicate elements \BedrockRef{isa/instructions/PCOUNT} counts.'
+    role: value
+  dst:
+    description: 'The general register that receives the count.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111010010101zz00rrrrpppp"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    syntax: "PCOUNT.{size} {src}, {dst}"

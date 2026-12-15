@@ -1,0 +1,19 @@
+description: 'User-return \BedrockRef{isa/registers/STATE/FLAGS}, \BedrockRef{isa/registers/STATE/STATUS}, and validity state.'
+encoding: {selector: 0x010E}
+layout:
+  pattern: "_______________________________VSSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF"
+  fields:
+    - name: V
+      letter: V
+      role: presence
+      registers: {collection: !ref isa/control_registers, list: [UPC, USP, UCS, UDS, USS, UXS, UCTL, UINFO]}
+      description: Complete user-return bank contains a valid return context.
+    - name: STATUS
+      letter: S
+      state: !ref isa/registers/STATE/STATUS
+      description: 'Saved user \BedrockRef{isa/registers/STATE/STATUS} value.'
+    - name: FLAGS
+      letter: F
+      state: !ref isa/registers/STATE/FLAGS
+      description: 'Saved user \BedrockRef{isa/registers/STATE/FLAGS} value.'
+reset: 0

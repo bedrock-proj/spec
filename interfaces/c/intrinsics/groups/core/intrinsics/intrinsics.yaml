@@ -1,8 +1,0 @@
-intrinsics:
-- breakpoint
-- cpuid
-- rdpmc
-- read_status
-- relax
-- trace
-- yield

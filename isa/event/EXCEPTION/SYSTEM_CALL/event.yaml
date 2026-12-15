@@ -1,0 +1,4 @@
+description: '\BedrockRef{isa/instructions/SYSCALL} completed.'
+encoding: {SELECTOR: 0x03}
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: next

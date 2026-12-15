@@ -1,0 +1,5 @@
+title: "hidden state"
+description: Architectural state that no instruction names.
+width: 1
+registers:
+  - DFA

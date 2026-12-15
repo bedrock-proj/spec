@@ -1,0 +1,5 @@
+title: "Relax"
+description: Permits a finite implementation-selected delay, including zero.
+forms:
+  - encoding: "0001000"
+    syntax: "RELAX"

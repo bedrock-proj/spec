@@ -1,0 +1,7 @@
+layout:
+  pattern: "____________________________________________________________E___"
+  fields:
+    - name: VECTORFP
+      letter: E
+      type: predicate
+      description: "Scalable-vector floating-point extension."

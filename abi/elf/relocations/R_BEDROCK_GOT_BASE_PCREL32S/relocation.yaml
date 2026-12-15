@@ -1,8 +1,0 @@
-value: 29
-family: got
-result:
-  kind: integer
-  width_bits: 32
-  signed: true
-calculation: got_base + addend - place
-field: isa:base.payload_types.DISP32S

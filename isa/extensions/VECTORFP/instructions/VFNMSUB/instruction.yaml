@@ -1,0 +1,69 @@
+title: "Vector Floating-Point Fused Negative Multiply-Subtract"
+description: Performs fused negative multiply-subtract on corresponding active floating-point elements.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand of an active element is a signaling NaN, one of its \texttt{lhs} and \texttt{rhs} elements is a zero and the other is an infinity, or its exact expression has the form $\infty - \infty$.'
+      OF:
+        accrued: 'The rounded result of an active element overflows the format.'
+      UF:
+        accrued: 'The rounded result of an active element is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero.'
+      NX:
+        accrued: 'The numeric result of an active element is not equal to its exact result.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  lhs:
+    description: 'The first factor of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  rhs:
+    description: 'The second factor of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The minuend of each element, and the vector register that receives the results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "111111011101zz1ppppvvvvvwwwwwyyyyy"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      y:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFNMSUB.{size} {govern}, {lhs}, {rhs}, {dst}"

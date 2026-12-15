@@ -1,0 +1,61 @@
+title: "Shift Right"
+description: 'Logical-right-shifts the destination by the count modulo its selected width.'
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The shift count.'
+    role: value
+    width: size
+  dst:
+    description: 'The value that \BedrockRef{isa/instructions/SHR} shifts, and the location of the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "01001zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SHR.{size} {src}, {dst}"
+  - encoding: "1111001111zz001sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "SHR.{size} {src}, {dst}"
+  - encoding: "1111010110zz0iiiiiieeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      i:
+        operand: src
+        type: immediate
+        signed: false
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "SHR.{size} {src}, {dst}"

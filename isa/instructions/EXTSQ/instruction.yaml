@@ -1,0 +1,117 @@
+title: "Sign Extend To Quad"
+description: Sign-extends the selected source width to a quadword destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/EXTSQ} extends.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the extended value.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "100010z110ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "100010ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "1111001100zz110sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [B, W, L]}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "11011zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [B, W, L]}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "111100000110sssssssddddddd"
+    fields:
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#B
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "111100000111sssssssddddddd"
+    fields:
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#W
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - encoding: "111100001000sssssssddddddd"
+    fields:
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"

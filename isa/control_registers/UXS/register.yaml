@@ -1,0 +1,5 @@
+description: "User-return context-segment value."
+encoding: {selector: 0x010D}
+layout: !ref isa/data_formats/SEGMENT
+state: !ref isa/registers/SEGMENT/XS
+reset: 0

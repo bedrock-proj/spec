@@ -1,0 +1,44 @@
+title: "Carryless Multiply High"
+description: Writes the high selected-width half of the carryless source-by-destination product.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The multiplier polynomial.'
+    role: value
+    width: size
+  dst:
+    description: 'The multiplicand polynomial, and the location that receives the high half of the product.'
+    role: value
+    width: size
+forms:
+  - encoding: "111100101011011ddddeeeeeee"
+    fields:
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "CLMULH.{size} {src}, {dst}"
+  - encoding: "1001011011ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "CLMULH.{size} {src}, {dst}"

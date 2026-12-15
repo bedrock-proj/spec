@@ -1,0 +1,33 @@
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} and
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} together identify the
+implementation. Two logical processors with the same pair are the same implementation. Software compares an
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} only with an
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} of the same
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID}. The identifiers do not report optional
+instructions, processor state or parameters.
+The feature predicates and the parameter leaves report them.
+
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} holds the JEDEC JEP106 manufacturer code of the
+vendor. A JEP106 code is a sequence
+of continuation bytes \texttt{0x7F} and a final byte that is not \texttt{0x7F}. Each byte has an odd-parity bit in bit
+7. Bits 15 through 7 of \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} hold the number of
+continuation bytes, which is the JEDEC bank
+number minus 1. Bits 6 through 0 hold the final byte without its parity bit. The value 0 means that the implementation
+does not report a vendor, as for a noncommercial implementation.
+
+For example, when the JEP106 code is twelve continuation bytes and the final byte \texttt{0x8A},
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} is $12 \times 2^{7} + \texttt{0x0A} = \texttt{0x060A}$.
+
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} is the number of the microarchitecture. The
+vendor of \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} assigns it. Two vendors can use the same
+number for different microarchitectures.
+
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#ARCHITECTURE_ID} identifies the definition of the base ISA
+that the processor implements.
+The value 0 identifies every definition before its release. This specification is such a definition. A nonzero value
+identifies a released definition, and each released definition has its own value.
+
+For example, when the result is \texttt{0x0003000000000042}, \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} is 3,
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#ARCHITECTURE_ID} is 0 and
+\BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} is \texttt{0x42}. The processor is an
+implementation of a definition before its release.

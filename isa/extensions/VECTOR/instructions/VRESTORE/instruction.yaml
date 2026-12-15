@@ -1,0 +1,21 @@
+title: "Restore Vector State"
+description: Restores the vector user-state record.
+implicit:
+  - type: memory
+    address: record
+    access: read
+    record: !ref isa/state_records/VECTOR_USER
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  record:
+    description: 'The general register that holds the address of the record.'
+    role: address
+forms:
+  - encoding: "11101101011111rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "VRESTORE {record}"

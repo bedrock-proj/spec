@@ -1,0 +1,38 @@
+title: "Predicate Memory Move"
+description: Copies a packed predicate value between a predicate register and memory.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  src:
+    description: 'The predicate value that \BedrockRef{isa/instructions/PMOV} copies.'
+    role: value
+  dst:
+    description: 'The location that receives the predicate value.'
+    role: value
+forms:
+  - encoding: "1111111000000011000000000000000ppppeeeeeee"
+    fields:
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      p:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "PMOV {src}, {dst}"
+  - encoding: "1111111000000011000000000000001ppppeeeeeee"
+    fields:
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "PMOV {src}, {dst}"

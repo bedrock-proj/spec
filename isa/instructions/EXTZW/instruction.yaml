@@ -1,0 +1,44 @@
+title: "Zero Extend To Word"
+description: Zero-extends a byte source to a word EA destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/EXTZW} extends.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the extended value.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "111100110100001sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#B
+    syntax: "EXTZW.{size} {src}, {dst}"
+  - encoding: "111100001111sssssssddddddd"
+    fields:
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#B
+    syntax: "EXTZW.{size} {src}, {dst}"

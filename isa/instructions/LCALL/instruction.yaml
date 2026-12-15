@@ -1,0 +1,45 @@
+title: "Long Call"
+description: 'Pushes a long return record and atomically transfers control to a new \BedrockRef{isa/registers/SEGMENT/CS}:\BedrockRef{isa/registers/SPECIAL/PC} pair.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/LONG_RETURN
+operands:
+  segment:
+    description: 'The register that holds the new value of \BedrockRef{isa/registers/SEGMENT/CS}.'
+    role: value
+  target:
+    description: 'The offset that \BedrockRef{isa/instructions/LCALL} calls in the new code segment.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111100111000010rrrreeeeeee"
+    fields:
+      r:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "LCALL {segment}, {target}"
+  - encoding: "1100000001ssssdddd"
+    fields:
+      s:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "LCALL {segment}, {target}"

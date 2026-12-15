@@ -1,0 +1,7 @@
+array:
+  n:
+    start: 0
+    end: 31
+description: "Vector register."
+encoding: {Vn: {start: 0b00000}}
+reset: 0

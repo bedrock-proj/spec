@@ -1,4 +1,0 @@
-encodings:
-  plain:
-    pattern: '01110000000000'
-    syntax: CLRLINK

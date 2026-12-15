@@ -1,0 +1,52 @@
+title: "Event Return"
+description: Returns through a staged user context or from an architectural event.
+privilege: supervisor
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: {copied: {from: [!ref isa/control_registers/UCTL#FLAGS, !ref isa/event/frame#FRAME_CONTROL.FLAGS]}}
+      N: {copied: {from: [!ref isa/control_registers/UCTL#FLAGS, !ref isa/event/frame#FRAME_CONTROL.FLAGS]}}
+      C: {copied: {from: [!ref isa/control_registers/UCTL#FLAGS, !ref isa/event/frame#FRAME_CONTROL.FLAGS]}}
+      V: {copied: {from: [!ref isa/control_registers/UCTL#FLAGS, !ref isa/event/frame#FRAME_CONTROL.FLAGS]}}
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+  - type: register
+    register: !ref isa/registers/SEGMENT/DS
+  - type: register
+    register: !ref isa/registers/SEGMENT/SS
+  - type: register
+    register: !ref isa/registers/SEGMENT/XS
+  - type: register
+    register: !ref isa/registers/STATE/STATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/DFA
+  - type: register
+    register: !ref isa/control_registers/UCTL
+  - type: register
+    register: !ref isa/control_registers/UINFO
+  - type: register
+    register: !ref isa/control_registers/UPC
+  - type: register
+    register: !ref isa/control_registers/USP
+  - type: register
+    register: !ref isa/control_registers/UCS
+  - type: register
+    register: !ref isa/control_registers/UDS
+  - type: register
+    register: !ref isa/control_registers/USS
+  - type: register
+    register: !ref isa/control_registers/UXS
+  - type: register
+    register: !ref isa/control_registers/ECR
+  - type: stack
+    access: read
+    record: !ref isa/event/frame
+forms:
+  - encoding: "0000100"
+    syntax: "ERET"

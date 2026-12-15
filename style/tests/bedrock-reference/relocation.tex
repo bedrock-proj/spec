@@ -1,0 +1,13 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Relocation Style Test}
+\newcommand{\BedrockRunningTitle}{RELOCATION TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Relocation Style Test}{}{}
+\BedrockFrontMatter*
+\section{Relocation Calculations}
+Evaluation expression: \BedrockRelocExpr{\BedrockRelocFunc{plt}{\BedrockRelocVar{symbol}} + \BedrockRelocVar{addend} - \BedrockRelocVar{place}}.
+Constant zero: \BedrockRelocExpr{\BedrockRelocFunc{tlsdesc}{\BedrockRelocVar{symbol}} + 0}.
+\BedrockPltEntrySize{32}{16}
+
+\end{document}

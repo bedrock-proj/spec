@@ -1,0 +1,11 @@
+number: 19
+description: "Branch target in a 32-bit displacement."
+calculation: "{symbol} + {addend} - {place}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: brdisp32s
+places:
+  - operand: displacement
+    instructions: {collection: !ref isa/instructions, list: [JMP, Jcc, BPANY, BPALL, BPNONE]}

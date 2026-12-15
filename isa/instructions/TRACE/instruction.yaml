@@ -1,0 +1,14 @@
+title: "Trace Stream Marker"
+description: Records a marker and instruction boundary in the implementation trace stream.
+operands:
+  marker:
+    description: 'The 16-bit marker that \BedrockRef{isa/instructions/TRACE} appends to the trace stream.'
+    role: value
+forms:
+  - encoding: "111011110000001010"
+    payload:
+      - operand: marker
+        type: immediate
+        bytes: 2
+        signed: false
+    syntax: "TRACE {marker}"

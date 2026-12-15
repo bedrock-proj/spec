@@ -1,0 +1,32 @@
+title: "Move User To User"
+description: Copies from user-domain memory to user-domain memory.
+privilege: supervisor
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOVUU} copies.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the copy.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111000111zzsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOVUU.{size} {src}, {dst}"

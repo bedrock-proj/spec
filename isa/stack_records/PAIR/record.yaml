@@ -1,0 +1,5 @@
+title: "register pair record"
+align: 8
+slots:
+  - name: SECOND
+  - name: FIRST

@@ -1,0 +1,21 @@
+title: "Save Base User State"
+description: Saves the base user-state record.
+flags:
+  read: {collection: !ref isa/registers/STATE/FLAGS}
+implicit:
+  - type: memory
+    address: record
+    access: write
+    record: !ref isa/state_records/USER
+operands:
+  record:
+    description: 'Holds the offset of the record in the segment that \BedrockRef{isa/registers/SEGMENT/DS} selects.'
+    role: address
+forms:
+  - encoding: "11101101011000rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SAVE {record}"

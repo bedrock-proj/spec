@@ -1,0 +1,31 @@
+description: Base compact effective-address profile.
+compact_bits: 7
+default_event: !ref isa/event/EXCEPTION/INVALID_ADDRESSING_FORM
+forms:
+  - GPR
+  - GPRDISP
+  - SPDISP
+  - PCDISP
+  - SP
+  - ABS
+  - IMM
+  - EXT
+  - EXTDISP
+  - SEGBASE
+  - SEGZERO
+  - BASEPOSTINC
+  - BASEPREDEC
+  - SEGIDXPOSTINC
+  - SEGIDXPREDEC
+  - SEGIDX
+  - SEGBASEPOSTINC
+  - SEGBASEPREDEC
+  - SEGZEROIDXPOSTINC
+  - SEGZEROIDXPREDEC
+  - SEGZEROIDX
+  - SPIDXPOSTINC
+  - SPIDXPREDEC
+  - SPIDX
+  - PCIDXPOSTINC
+  - PCIDXPREDEC
+  - PCIDX

@@ -1,0 +1,46 @@
+title: "Count Leading Zeros"
+description: Counts leading zero bits in the selected-width source and writes the count.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value whose leading 0 bits \BedrockRef{isa/instructions/CLZ} counts.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the count.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111001010zz101ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CLZ.{size} {src}, {dst}"
+  - encoding: "10010zz101ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CLZ.{size} {src}, {dst}"

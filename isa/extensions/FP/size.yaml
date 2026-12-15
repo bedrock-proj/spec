@@ -1,0 +1,18 @@
+fields:
+  - name: SIZE_SD
+    bits: 1
+  - name: SIZE_HSD
+    bits: 2
+table:
+  - name: H
+    title: Half
+    format: !ref isa/data_formats/BINARY16
+    encoding: {SIZE_HSD: 0b01}
+  - name: S
+    title: Single
+    format: !ref isa/data_formats/BINARY32
+    encoding: {SIZE_SD: 0b0, SIZE_HSD: 0b10}
+  - name: D
+    title: Double
+    format: !ref isa/data_formats/BINARY64
+    encoding: {SIZE_SD: 0b1, SIZE_HSD: 0b11}

@@ -1,0 +1,17 @@
+title: "Return"
+description: 'Returns to \BedrockRef{isa/registers/LINK/LPC} when \BedrockRef{isa/registers/LINK/LPA#A} is 1 or to a popped return \BedrockRef{isa/registers/SPECIAL/PC} when \BedrockRef{isa/registers/LINK/LPA#A} is 0, and advances \BedrockRef{isa/registers/SPECIAL/SP}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPC
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: stack
+    access: read
+    record: !ref isa/stack_records/NEAR_RETURN
+forms:
+  - encoding: "0000010"
+    syntax: "RET"

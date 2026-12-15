@@ -1,7 +1,0 @@
-name: Bus Access Denied
-summary: The responding bus target rejects the requested access.
-code: 0x71
-family: BUS_FAILURE
-frame: auxiliary
-payload: [FAULT_EA, FAULT_LINEAR, ACCESS, USER_DOMAIN, ATOMIC, WALK_LEVEL, OPERAND, ACCESS_SIZE, RETRY_SAFE, EVENT_AUX]
-

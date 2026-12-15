@@ -1,0 +1,164 @@
+title: "Subtract"
+description: Subtracts the source operand from the destination operand.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/SUB} subtracts from \texttt{dst}.'
+    role: value
+    width: size
+  dst:
+    description: 'The minuend, and the location that receives the difference.'
+    role: value
+    width: size
+forms:
+  - encoding: "0001111"
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+      - operand: src
+        value: 8
+      - operand: dst
+        register: !ref isa/registers/SPECIAL/SP
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "00010zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "100101iiiiiiii"
+    fields:
+      i:
+        operand: src
+        type: immediate
+        signed: false
+        allowed:
+          start: 1
+          end: 255
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+      - operand: dst
+        register: !ref isa/registers/SPECIAL/SP
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "11101111000000100z"
+    fields:
+      z:
+        payload: src
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: src
+        type: immediate
+        signed: true
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+      - operand: dst
+        register: !ref isa/registers/SPECIAL/SP
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "00010zzsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "01010zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "11110110000000001zzeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 1
+        signed: true
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "11110110000000010zzeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [W, L, Q]}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 2
+        signed: true
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "111101100000000110zeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 4
+        signed: true
+    syntax: "SUB.{size} {src}, {dst}"
+  - encoding: "11101001111eeeeeee"
+    fields:
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    payload:
+      - operand: src
+        type: immediate
+        bytes: 8
+        signed: false
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "SUB.{size} {src}, {dst}"

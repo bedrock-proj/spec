@@ -1,0 +1,9 @@
+description: Vector status.
+layout:
+  pattern: "_____________LLL"
+  fields:
+    - name: VLEN
+      letter: L
+      role: size
+      size: {collection: !ref isa/size#SIZE_VL}
+reset: !ref isa/cpuid/EXTENSION/VECTOR/PARAMETERS#MAX_VLEN

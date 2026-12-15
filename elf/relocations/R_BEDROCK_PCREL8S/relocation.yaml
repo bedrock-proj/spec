@@ -1,0 +1,10 @@
+number: 13
+description: "PC-relative address in an 8-bit displacement."
+calculation: "{symbol} + {addend} - {place}"
+field:
+  bits: 8
+  signedness: signed
+  overflow: check
+notation: pcrel8s
+places:
+  - {form: !ref isa/ea/EA/PCDISP}

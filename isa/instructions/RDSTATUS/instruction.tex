@@ -1,0 +1,10 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/RDSTATUS} reads the \BedrockRef{isa/registers/STATE/STATUS} register and writes its
+value to \texttt{dst}, zero-extended to 64 bits.
+
+For example, \BedrockRef{isa/registers/STATE/STATUS#PM} and \BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and the
+other fields of \BedrockRef{isa/registers/STATE/STATUS} are 0. \BedrockRef{isa/registers/STATE/STATUS} then holds \texttt{0x0011}, and
+\BedrockRef{isa/instructions/RDSTATUS} writes \texttt{0x0000000000000011} to \texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/RDSTATUS} raises no event of its own.

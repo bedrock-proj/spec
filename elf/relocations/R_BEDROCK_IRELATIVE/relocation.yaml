@@ -1,0 +1,9 @@
+number: 38
+description: "Address that an indirect function's resolver returns."
+calculation: "{resolver}({load_base} + {addend})"
+field:
+  bits: 64
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

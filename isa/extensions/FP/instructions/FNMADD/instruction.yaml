@@ -1,0 +1,94 @@
+title: "Floating-Point Fused Negative Multiply Add"
+description: Computes the negated source product minus the old destination as one fused operation and rounds once.
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand is a signaling NaN, one of \texttt{lhs} and \texttt{rhs} is a zero and the other is an infinity, or $\mathtt{lhs} \times \mathtt{rhs}$ and \texttt{dst} are infinities of opposite signs.'
+      OF:
+        accrued: 'The rounded result overflows, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}.'
+      UF:
+        accrued: 'The rounded result is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}.'
+      NX:
+        accrued: 'The rounded result is inexact or overflows, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  lhs:
+    description: 'The first factor of the product.'
+    role: value
+    width: size
+  rhs:
+    description: 'The second factor of the product.'
+    role: value
+    width: size
+  dst:
+    description: 'The subtrahend, and the register that receives the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111100110z111llllrrrrdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      l:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      r:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FNMADD.{size} {lhs}, {rhs}, {dst}"
+  - encoding: "111111001000000z010rrrrddddlllllll"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      r:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      l:
+        operand: lhs
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+    syntax: "FNMADD.{size} {lhs}, {rhs}, {dst}"
+  - encoding: "111111001000000z110llllddddrrrrrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      l:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      r:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+    syntax: "FNMADD.{size} {lhs}, {rhs}, {dst}"

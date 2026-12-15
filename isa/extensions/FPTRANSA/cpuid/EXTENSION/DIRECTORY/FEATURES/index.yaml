@@ -1,0 +1,7 @@
+layout:
+  pattern: "______________________________________________________________P_"
+  fields:
+    - name: FPTRANSA
+      letter: P
+      type: predicate
+      description: "Approximate floating-point transcendental extension."

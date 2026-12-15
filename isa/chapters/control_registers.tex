@@ -1,0 +1,43 @@
+\section{Control Registers}\label{bedrock-chapter:control_registers}
+\BedrockFragment{isa/control_registers}{selectors}
+
+\subsection{Access}\label{bedrock-section:control_registers:access}
+
+\BedrockRef{isa/instructions/RDCR} reads every control register. The Access column of the selector table gives whether
+\BedrockRef{isa/instructions/WRCR} can write the register:
+\begin{description}
+\item[A dash] \BedrockRef{isa/instructions/WRCR} writes the register, as the description of the register gives.
+\item[\texttt{read\_only}] \BedrockRef{isa/instructions/WRCR} has no control register at the selector. A
+\BedrockRef{isa/instructions/WRCR} to the selector raises
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change the register.
+\end{description}
+A register without \texttt{read\_only} can be read-only while other state has a given value. The description of such a
+register gives that state.
+
+\subsection{Reserved Bits}\label{bedrock-section:control_registers:reserved-bits}
+
+A reserved bit of a control register is a bit that the format of the register marks reserved, or a bit that the
+description of the register names reserved. Every reserved bit follows these rules:
+\begin{itemize}
+\item A read of the register gives 0 in the bit.
+\item A \BedrockRef{isa/instructions/WRCR} that writes 1 to the bit raises
+\BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS} and does not change the register.
+\end{itemize}
+
+\subsection{Field Values}\label{bedrock-section:control_registers:field-values}
+
+A field that names a value table, or whose row lists the codes that pick items, takes the values that the table or the row lists. Every other value of the field is reserved. A
+\BedrockRef{isa/instructions/WRCR} that writes a reserved value to such a field raises
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. The reset value of a
+field can be a reserved value. A \BedrockRef{isa/instructions/WRCR} cannot write that value back.
+
+A \BedrockRef{isa/instructions/WRCR} to a control register that holds a \BedrockRef{isa/data_formats/SEGMENT#title}
+accepts a complete valid segment value. A write of a value that is not valid raises
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. A successful write replaces the
+register in one step.
+
+\BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS}
+and \BedrockRef{isa/control_registers/UXS} are registers of the user context bank. For them, the description of
+\BedrockRef{isa/control_registers/UCTL} gives when \BedrockRef{isa/instructions/WRCR} checks the value.
+
+\BedrockFragment{isa/control_registers}{formats}

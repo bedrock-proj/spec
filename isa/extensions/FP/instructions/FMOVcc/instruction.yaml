@@ -1,0 +1,96 @@
+title: "Floating-Point Conditional Move"
+description: Copies a floating-point source only when the encoded integer condition is true.
+repeat: rep
+flags:
+  read:
+    condition: cc
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.'
+      OF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}.'
+      UF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}.'
+      NX:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.'
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition on \BedrockRef{isa/registers/STATE/FLAGS} that selects whether \BedrockRef{isa/instructions/FMOVcc} copies.'
+    role: value
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FMOVcc} copies.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the copy when the condition is true.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111000101000ccccssssdddd"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FMOV{cc} {src}, {dst}"
+  - encoding: "1111100000zccccddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FMOV{cc}.{size} {src}, {dst}"
+  - encoding: "1111100001zccccsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    syntax: "FMOV{cc}.{size} {src}, {dst}"

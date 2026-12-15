@@ -1,0 +1,43 @@
+title: "Call"
+description: 'Pushes the continuation \BedrockRef{isa/registers/SPECIAL/PC} and transfers control to the target.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/NEAR_RETURN
+operands:
+  target:
+    description: 'Gives the address that \BedrockRef{isa/instructions/CALL} calls.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101111000000001z"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "CALL {target}"
+  - encoding: "11101000010eeeeeee"
+    fields:
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "CALL {target}"
+  - encoding: "11101101000010rrrr"
+    fields:
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CALL {target}"

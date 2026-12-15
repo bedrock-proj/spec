@@ -1,0 +1,44 @@
+title: "Vector Floating-Point Element Extract"
+description: Copies one indexed floating-point vector element to a floating-point scalar register.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The vector register that holds the element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  index:
+    description: 'The general register that holds the unsigned index of the element.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The F register that receives the element.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111101111110000zz10rrrrssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      r:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      s:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFEXTRACT.{size} {src}, {index}, {dst}"

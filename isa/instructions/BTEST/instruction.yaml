@@ -1,0 +1,66 @@
+title: "Bit Test"
+description: 'Tests the selected bit of the value without writing it, sets \BedrockRef{isa/registers/STATE/FLAGS#Z} when the bit is clear, and clears NCV.'
+repeat: {repcc: computed}
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the bit of $\mathtt{value}$ that $\mathtt{bit}$ selects is 0; otherwise 0.'
+      N: zero
+      C: zero
+      V: zero
+operands:
+  bit:
+    description: 'The bit index. Its low six bits select the bit of \texttt{value} that \BedrockRef{isa/instructions/BTEST} tests.'
+    role: value
+    width: !ref isa/size#Q
+  value:
+    description: 'The \BedrockRef{isa/size#Q} value that holds the selected bit.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111100110000011bbbbeeeeeee"
+    fields:
+      b:
+        operand: bit
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: value
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "BTEST {bit}, {value}"
+  - encoding: "1111011100011iiiiiieeeeeee"
+    fields:
+      i:
+        operand: bit
+        type: immediate
+        signed: false
+      e:
+        operand: value
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "BTEST {bit}, {value}"
+  - encoding: "1000000011bbbbeeee"
+    fields:
+      b:
+        operand: bit
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: value
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "BTEST {bit}, {value}"
+  - encoding: "1111011001101011eeeeiiiiii"
+    fields:
+      i:
+        operand: bit
+        type: immediate
+        signed: false
+      e:
+        operand: value
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "BTEST {bit}, {value}"

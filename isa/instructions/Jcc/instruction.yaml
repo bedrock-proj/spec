@@ -1,0 +1,82 @@
+title: "Jump Conditional"
+description: Transfers control when the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that selects whether \BedrockRef{isa/instructions/Jcc} transfers control.'
+    role: value
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/Jcc} transfers control to when the condition is true.'
+    role: control_target
+    width: size
+forms:
+  - encoding: "11cccciiiiiiii"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      i:
+        operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "J{cc} {target}"
+  - encoding: "1110111000001zcccc"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "J{cc} {target}"
+  - encoding: "11110110001001zcccceeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "J{cc}.{size} {target}"
+  - encoding: "11110110011000001zccccrrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "J{cc}.{size} {target}"

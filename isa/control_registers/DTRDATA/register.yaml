@@ -1,0 +1,3 @@
+description: 'The trigger slot \BedrockRef{isa/control_registers/DTRSEL} selects: \BedrockRef{isa/trigger#CONFIG}, \BedrockRef{isa/trigger#LOW} or \BedrockRef{isa/trigger#HIGH} of trigger \BedrockRef{isa/control_registers/DTRSEL#TRIGGER}.'
+encoding: {selector: 0x0401}
+reset: 0

@@ -1,0 +1,9 @@
+number: 60
+description: "Subtracts an address from a 32-bit label difference."
+calculation: "{field} - {symbol} - {addend}"
+field:
+  bits: 32
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

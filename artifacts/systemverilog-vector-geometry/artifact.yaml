@@ -1,8 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  package: rtl/bedrock_vector_geometry_pkg.sv
-  permuter: rtl/bedrock_vector_permute.sv

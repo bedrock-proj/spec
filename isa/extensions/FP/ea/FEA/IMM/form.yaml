@@ -1,0 +1,9 @@
+title: "Floating-Point Immediate"
+value: {field: d}
+description: Floating-point immediate.
+fields:
+  d:
+    type: size
+    size: {collection: !ref isa/size#SIZE_HSD, list: [S, D]}
+variants:
+  - encoding: "00111dd"

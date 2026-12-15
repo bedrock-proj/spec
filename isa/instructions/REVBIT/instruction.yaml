@@ -1,0 +1,24 @@
+title: "Reverse Bits"
+description: Reverses bit order within the selected operand width.
+repeat: {repcc: dst}
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#REVBIT
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The value whose bits \BedrockRef{isa/instructions/REVBIT} reverses, and the location of the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "111111000101010110zz0000000000dddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "REVBIT.{size} {dst}"

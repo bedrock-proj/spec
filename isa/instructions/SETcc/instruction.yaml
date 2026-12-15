@@ -1,0 +1,26 @@
+title: "Set Conditional"
+description: Writes one or zero to the destination according to the encoded condition.
+repeat: {repcc: dst}
+flags:
+  read:
+    condition: cc
+operands:
+  cc:
+    description: 'The condition that \BedrockRef{isa/instructions/SETcc} tests.'
+    role: value
+  dst:
+    description: 'The register that receives 1 when the condition is true and 0 when it is false.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "100000ccccrrrr"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SET{cc} {dst}"

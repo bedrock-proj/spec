@@ -1,0 +1,9 @@
+encoding: {INDEX: 0x0001}
+description: "Access-atomicity granule."
+layout:
+  pattern: "________________________________________________AAAAAAAAAAAAAAAA"
+  fields:
+    - name: ATOMICITY_GRANULE_BYTES
+      letter: A
+      type: number
+      description: 'Size of one access-atomicity granule, in bytes.'

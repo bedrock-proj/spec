@@ -1,0 +1,2 @@
+description: 'Floating-point state is modified. A committed write of an F register, \BedrockRef{isa/registers/STATE/FFLAGS} or \BedrockRef{isa/registers/STATE/FSTATUS} sets it. An \BedrockRef{isa/instructions/FRESTORE} with an all-clear bitmap clears it.'
+reset: 0

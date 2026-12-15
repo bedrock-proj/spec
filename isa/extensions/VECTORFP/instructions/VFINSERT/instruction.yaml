@@ -1,0 +1,44 @@
+title: "Vector Floating-Point Element Insert"
+description: Replaces one indexed vector element with a floating-point scalar value.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The F register whose value \BedrockRef{isa/instructions/VFINSERT} writes to the element.'
+    role: value
+    width: size
+  index:
+    description: 'The general register that holds the unsigned index of the element.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The vector register that receives the element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111101111110000zz11rrrrssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      r:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      s:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFINSERT.{size} {src}, {index}, {dst}"

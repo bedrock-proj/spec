@@ -1,0 +1,105 @@
+title: "Vector Floating-Point Add"
+description: Adds corresponding active floating-point vector elements.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand of an active element is a signaling NaN, or the element adds infinities of opposite signs.'
+      OF:
+        accrued: 'The rounded result of an active element overflows the format.'
+      UF:
+        accrued: 'The rounded result of an active element is tiny and inexact, or it is tiny while \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero.'
+      NX:
+        accrued: 'The numeric result of an active element is not equal to its exact result.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The second operand of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The first operand of each element, and the location that receives the results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VFADD.{size} {govern}, {src}, {dst}"

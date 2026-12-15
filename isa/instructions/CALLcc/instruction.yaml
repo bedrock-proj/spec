@@ -1,0 +1,61 @@
+title: "Call Conditional"
+description: Performs a call when the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/NEAR_RETURN
+operands:
+  cc:
+    description: 'The condition that selects whether \BedrockRef{isa/instructions/CALLcc} calls.'
+    role: value
+  target:
+    description: 'Gives the address that \BedrockRef{isa/instructions/CALLcc} calls when the condition is true.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1110111000000zcccc"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "CALL{cc} {target}"
+  - encoding: "111101100010000cccceeeeeee"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "CALL{cc} {target}"
+  - encoding: "111101100110000000ccccrrrr"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CALL{cc} {target}"

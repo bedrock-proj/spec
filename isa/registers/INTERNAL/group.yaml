@@ -1,0 +1,9 @@
+title: "internal state"
+description: Architectural state that no instruction names.
+width: 64
+registers:
+  - TIMEBASE
+  - DEADLINE
+  - DEADLINE_CONTROL
+  - REPEAT_PC
+  - REPEAT_CONTROL

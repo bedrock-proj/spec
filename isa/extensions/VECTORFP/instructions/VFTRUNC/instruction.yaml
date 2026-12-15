@@ -1,0 +1,92 @@
+title: "Vector Floating-Point Truncate to Integral"
+description: Rounds each active floating-point element toward zero to an integral value in the same format.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An active source element is a signaling NaN.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The elements that \BedrockRef{isa/instructions/VFTRUNC} reads, in the forms that have it.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The location that receives the results, and in the form \BedrockRef{isa/instructions/VFTRUNC} \texttt{Pn, Vn} also the elements that \BedrockRef{isa/instructions/VFTRUNC} reads.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111010000110zz1ppppvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFTRUNC.{size} {govern}, {dst}"
+  - encoding: "11111110000000100100zz1011ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFTRUNC.{size} {govern}, {src}, {dst}"
+  - encoding: "11111110000000100100zz1100ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VFTRUNC.{size} {govern}, {src}, {dst}"

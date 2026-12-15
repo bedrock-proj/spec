@@ -1,0 +1,57 @@
+title: "Convert Unsigned to Double Precision"
+description: 'Converts unsigned \BedrockRef{isa/size#B}/\BedrockRef{isa/size#W}/\BedrockRef{isa/size#L}/\BedrockRef{isa/size#Q} integers to \BedrockRef{isa/size#D}.'
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NX:
+        accrued: 'The rounded result of a conversion from an integer is inexact.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FCVTUD} converts.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the converted value.'
+    role: value
+    width: !ref isa/size#D
+forms:
+  - encoding: "1111101110111001zzssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FCVTUD.{size} {src}, {dst}"
+  - encoding: "1111101101010zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "FCVTUD.{size} {src}, {dst}"

@@ -1,0 +1,11 @@
+number: 41
+description: "PC-relative address of the TLS descriptor in a 32-bit displacement."
+calculation: "{tlsdesc}({symbol}) + {addend} - {place}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: tlsdesc_gotpcrel32s
+relaxes_to: {collection: !ref elf/relocations, list: [R_BEDROCK_TLS_OFFSET32S]}
+places:
+  - {form: !ref isa/ea/EA/PCDISP}

@@ -1,0 +1,5 @@
+title: "control-flow integrity key state"
+width: 64
+registers:
+  - LKL
+  - LKH

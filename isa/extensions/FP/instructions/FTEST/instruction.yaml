@@ -1,0 +1,63 @@
+title: "Floating-Point Test"
+description: Compares a floating-point source with positive zero and writes integer condition flags.
+repeat: rep
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when $\mathtt{src}$ is a zero; otherwise 0.'
+      N:
+        computed: '1 when $\mathtt{src}$ is less than zero; otherwise 0.'
+      C:
+        computed: '1 when $\mathtt{src}$ is less than zero; otherwise 0.'
+      V:
+        computed: '1 when $\mathtt{src}$ is a NaN; otherwise 0.'
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand is a signaling NaN.'
+      OF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}.'
+      UF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}.'
+      NX:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FTEST} compares with positive zero.'
+    role: value
+    width: size
+forms:
+  - encoding: "111101100000000000zeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+    syntax: "FTEST.{size} {src}"
+  - encoding: "11101100100z01ssss"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FTEST.{size} {src}"

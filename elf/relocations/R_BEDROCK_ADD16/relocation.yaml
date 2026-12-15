@@ -1,0 +1,9 @@
+number: 55
+description: "Adds an address to a 16-bit label difference."
+calculation: "{field} + {symbol} + {addend}"
+field:
+  bits: 16
+  signedness: unsigned
+  overflow: wrap
+places:
+  - data

@@ -1,0 +1,8 @@
+Index \texttt{0x0003} holds bytes 0 through 7 of the name, index \texttt{0x0004} holds bytes 8 through 15, and so on. In each result, the first of its bytes is in bits 7 through 0, and the next
+bytes fill successively higher bits. A name shorter than 64 bytes ends with a zero byte, and all bytes after it are
+zero. A 64-byte name has no terminator. A producer does not split a multi-byte UTF-8 code point at the end of the 64
+bytes. A consumer stops at the end of the 64 bytes and replaces any invalid sequence.
+
+For example, the name \texttt{Bedrock} is the bytes \texttt{0x42}, \texttt{0x65}, \texttt{0x64}, \texttt{0x72},
+\texttt{0x6F}, \texttt{0x63}, \texttt{0x6B} and a zero terminator. Index \texttt{0x0003} returns \texttt{0x006B636F72646542}, and
+indices \texttt{0x0004} through \texttt{0x000A} return 0.

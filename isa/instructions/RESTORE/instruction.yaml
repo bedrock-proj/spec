@@ -1,0 +1,27 @@
+title: "Restore Base User State"
+description: Restores the base user-state record.
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: {copied: {from: [!ref isa/state_records/USER#FLAGS]}}
+      N: {copied: {from: [!ref isa/state_records/USER#FLAGS]}}
+      C: {copied: {from: [!ref isa/state_records/USER#FLAGS]}}
+      V: {copied: {from: [!ref isa/state_records/USER#FLAGS]}}
+implicit:
+  - type: memory
+    address: record
+    access: read
+    record: !ref isa/state_records/USER
+operands:
+  record:
+    description: 'Holds the offset of the record in the segment that \BedrockRef{isa/registers/SEGMENT/DS} selects.'
+    role: address
+forms:
+  - encoding: "11101101011001rrrr"
+    fields:
+      r:
+        operand: record
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RESTORE {record}"

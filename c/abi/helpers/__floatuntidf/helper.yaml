@@ -1,0 +1,4 @@
+description: "Unsigned to binary64"
+operator: convert
+returns: !ref "c/abi/types#double"
+parameters: [!ref "c/abi/types#unsigned __int128"]

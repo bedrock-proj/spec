@@ -1,0 +1,17 @@
+title: "Read Flags"
+description: 'Reads \BedrockRef{isa/registers/STATE/FLAGS} into an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+flags:
+  read: {collection: !ref isa/registers/STATE/FLAGS}
+operands:
+  dst:
+    description: 'The register that receives the value of \BedrockRef{isa/registers/STATE/FLAGS}.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101000011dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDFLAGS {dst}"

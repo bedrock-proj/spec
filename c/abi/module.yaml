@@ -1,0 +1,277 @@
+helpers:
+  - __multi3
+  - __divti3
+  - __udivti3
+  - __modti3
+  - __umodti3
+  - __ashlti3
+  - __ashrti3
+  - __lshrti3
+  - __floattisf
+  - __floattidf
+  - __floatuntisf
+  - __floatuntidf
+  - __fixsfti
+  - __fixdfti
+  - __fixunssfti
+  - __fixunsdfti
+  - __mulsc3
+  - __divsc3
+  - __muldc3
+  - __divdc3
+  - __addtf3
+  - __subtf3
+  - __multf3
+  - __divtf3
+  - __eqtf2
+  - __netf2
+  - __lttf2
+  - __letf2
+  - __gttf2
+  - __getf2
+  - __unordtf2
+  - __extendhftf2
+  - __extendsftf2
+  - __extenddftf2
+  - __trunctfhf2
+  - __trunctfbf2
+  - __trunctfsf2
+  - __trunctfdf2
+  - __fixtfsi
+  - __fixtfdi
+  - __fixtfti
+  - __fixunstfsi
+  - __fixunstfdi
+  - __fixunstfti
+  - __floatsitf
+  - __floatditf
+  - __floattitf
+  - __floatunsitf
+  - __floatunditf
+  - __floatuntitf
+atomics:
+  - name: atomic_load
+    description: "An aligned load with the sequence of its C order."
+    lowering:
+      pattern: ordered_access
+      instruction: !ref isa/instructions/MOV
+    alternatives:
+      - pattern: ordered_access
+        instruction: !ref isa/instructions/MOVACQ
+  - name: atomic_store
+    description: "An aligned store with the sequence of its C order."
+    lowering:
+      pattern: ordered_access
+      instruction: !ref isa/instructions/MOV
+    alternatives:
+      - pattern: ordered_access
+        instruction: !ref isa/instructions/MOVREL
+  - name: atomic_compare_exchange
+    description: "One compare-and-exchange with the joined order of success and failure."
+    lowering:
+      instruction: !ref isa/instructions/CMPXCHG
+  - name: atomic_exchange
+    description: "A loop of compare-and-exchange, or one exchange where the instruction exists."
+    lowering:
+      pattern: cas_loop
+      instruction: !ref isa/instructions/CMPXCHG
+    alternatives:
+      - instruction: !ref isa/instructions/FETCHXCHG
+  - name: atomic_fetch_add
+    description: "Adds the operand into the object atomically and returns the old value."
+    lowering:
+      instruction: !ref isa/instructions/FETCHADD
+  - name: atomic_fetch_sub
+    description: "Subtracts the operand into the object atomically and returns the old value."
+    lowering:
+      instruction: !ref isa/instructions/FETCHSUB
+  - name: atomic_fetch_and
+    description: "ANDs the operand into the object atomically and returns the old value."
+    lowering:
+      instruction: !ref isa/instructions/FETCHAND
+  - name: atomic_fetch_or
+    description: "ORs the operand into the object atomically and returns the old value."
+    lowering:
+      instruction: !ref isa/instructions/FETCHOR
+  - name: atomic_fetch_xor
+    description: "XORs the operand into the object atomically and returns the old value."
+    lowering:
+      instruction: !ref isa/instructions/FETCHXOR
+classes:
+  GENERAL:
+    arguments: {collection: !ref isa/registers/GENERAL, range: {start: R0, end: R7}}
+    returns:
+      registers: !ref isa/registers/GENERAL/R0
+  GENERAL_PAIR:
+    arguments: {collection: !ref isa/registers/GENERAL, range: {start: R0, end: R7}}
+    returns:
+      registers:
+        collection: !ref isa/registers/GENERAL
+        list: [R0, R1]
+  FLOAT:
+    arguments: {collection: !ref isa/registers/FLOAT, range: {start: F0, end: F7}}
+    returns:
+      registers: !ref isa/registers/FLOAT/F0
+  FLOAT_PAIR:
+    arguments: {collection: !ref isa/registers/FLOAT, range: {start: F0, end: F7}}
+    returns:
+      registers:
+        collection: !ref isa/registers/FLOAT
+        list: [F0, F1]
+  VECTOR:
+    arguments: {collection: !ref isa/registers/VECTOR, range: {start: V0, end: V7}}
+    returns:
+      registers: !ref isa/registers/VECTOR/V0
+  PREDICATE:
+    arguments: {collection: !ref isa/registers/PREDICATE, range: {start: P0, end: P3}}
+    returns:
+      registers: !ref isa/registers/PREDICATE/P0
+  INDIRECT:
+    arguments: {collection: !ref isa/registers/GENERAL, range: {start: R0, end: R7}}
+    returns:
+      registers:
+        collection: !ref isa/registers/GENERAL
+        list: [R0, R1]
+      indirect:
+        max_bytes: 16
+        address: !ref isa/registers/GENERAL/R0
+memory_order:
+  relaxed:
+    instruction_order: !ref isa/memory/order#RELAXED
+    load: [access]
+    store: [access]
+  consume:
+    instruction_order: !ref isa/memory/order#ACQUIRE
+    load: [access, !ref isa/instructions/AFENCE]
+    store: unavailable
+    fence: [!ref isa/instructions/AFENCE]
+  acquire:
+    instruction_order: !ref isa/memory/order#ACQUIRE
+    load: [access, !ref isa/instructions/AFENCE]
+    store: unavailable
+    fence: [!ref isa/instructions/AFENCE]
+  release:
+    instruction_order: !ref isa/memory/order#RELEASE
+    load: unavailable
+    store: [!ref isa/instructions/AFENCE, access]
+    fence: [!ref isa/instructions/AFENCE]
+  acq_rel:
+    instruction_order: !ref isa/memory/order#ACQREL
+    load: unavailable
+    store: unavailable
+    fence: [!ref isa/instructions/AFENCE]
+  seq_cst:
+    instruction_order: !ref isa/memory/order#SEQCST
+    load: [!ref isa/instructions/AFENCE, access, !ref isa/instructions/AFENCE]
+    store: [!ref isa/instructions/AFENCE, access, !ref isa/instructions/AFENCE]
+    fence: [!ref isa/instructions/AFENCE]
+types:
+  - name: "_Bool"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 1
+    align: 1
+  - name: "char"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 1
+    align: 1
+  - name: "signed char"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 1
+    align: 1
+  - name: "unsigned char"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 1
+    align: 1
+  - name: "short"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 2
+    align: 2
+  - name: "unsigned short"
+    aliases: [char16_t]
+    class: !ref c/abi/classes#GENERAL
+    bytes: 2
+    align: 2
+  - name: "int"
+    aliases: [wchar_t]
+    class: !ref c/abi/classes#GENERAL
+    bytes: 4
+    align: 4
+  - name: "unsigned int"
+    aliases: [wint_t, char32_t]
+    class: !ref c/abi/classes#GENERAL
+    bytes: 4
+    align: 4
+  - name: "long"
+    aliases: [ptrdiff_t, intmax_t]
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "unsigned long"
+    aliases: [size_t, uintmax_t]
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "long long"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "unsigned long long"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "__int128"
+    class: !ref c/abi/classes#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "unsigned __int128"
+    class: !ref c/abi/classes#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "any-type *"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "any-type (*)()"
+    class: !ref c/abi/classes#GENERAL
+    bytes: 8
+    align: 8
+  - name: "_Float16"
+    class: !ref c/abi/classes#FLOAT
+    bytes: 2
+    align: 2
+  - name: "__bf16"
+    class: !ref c/abi/classes#FLOAT
+    bytes: 2
+    align: 2
+  - name: "float"
+    class: !ref c/abi/classes#FLOAT
+    bytes: 4
+    align: 4
+  - name: "double"
+    class: !ref c/abi/classes#FLOAT
+    bytes: 8
+    align: 8
+  - name: "long double"
+    class: !ref c/abi/classes#FLOAT
+    bytes: 8
+    align: 8
+  - name: "_Float128"
+    class: !ref c/abi/classes#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "float _Complex"
+    class: !ref c/abi/classes#FLOAT_PAIR
+    bytes: 8
+    align: 4
+  - name: "double _Complex"
+    class: !ref c/abi/classes#FLOAT_PAIR
+    bytes: 16
+    align: 8
+  - name: "long double _Complex"
+    class: !ref c/abi/classes#FLOAT_PAIR
+    bytes: 16
+    align: 8
+  - name: "max_align_t"
+    class: !ref c/abi/classes#INDIRECT
+    bytes: 16
+    align: 16

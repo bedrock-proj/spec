@@ -1,0 +1,2 @@
+description: 'Vector state is modified. A committed \BedrockRef{isa/registers/VECTOR#Vn} or \BedrockRef{isa/registers/PREDICATE#Pn} write, or a \BedrockRef{isa/instructions/VRESTORE} with any presence bit set, sets it. A \BedrockRef{isa/instructions/VRESTORE} with an all-clear bitmap clears it.'
+reset: 0

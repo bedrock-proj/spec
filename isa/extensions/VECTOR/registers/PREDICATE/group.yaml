@@ -1,0 +1,8 @@
+title: "predicate registers"
+width: implementation
+fields:
+  - name: Pn
+    bits: 4
+    selects: register
+registers:
+  - P{n}

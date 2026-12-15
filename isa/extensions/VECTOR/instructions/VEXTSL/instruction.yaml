@@ -1,0 +1,44 @@
+title: "Vector Signed Extension to Long"
+description: 'Sign-extends \BedrockRef{isa/size#B} or \BedrockRef{isa/size#W} source elements to \BedrockRef{isa/size#L} destination elements.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The vector register whose source elements \BedrockRef{isa/instructions/VEXTSL} extends.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The vector register that receives the extended elements.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: !ref isa/size#L
+forms:
+  - encoding: "11111101111001110zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [B, W]}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VEXTSL.{size} {govern}, {src}, {dst}"

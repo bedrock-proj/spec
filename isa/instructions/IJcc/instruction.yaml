@@ -1,0 +1,63 @@
+title: "Increment And Jump Conditional"
+description: Adds 1 to the index and transfers control when the new index differs from the bound and the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  cc:
+    description: 'The condition that \BedrockRef{isa/instructions/IJcc} tests in addition to the index.'
+    role: value
+  index:
+    description: 'The index that \BedrockRef{isa/instructions/IJcc} increments.'
+    role: value
+    width: !ref isa/size#Q
+  bound:
+    description: 'The value that \BedrockRef{isa/instructions/IJcc} compares with the incremented index.'
+    role: value
+    width: !ref isa/size#Q
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/IJcc} transfers control to.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111111000100110cccciiiibbbbeeeeeee"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, list: [T, EQ, NE, ULT, UGE, MI, PL, VS, VC, ULE, UGT, LT, GE, LE, GT]}
+      i:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      b:
+        operand: bound
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "IJ{cc} {index}, {bound}, {target}"
+  - encoding: "111111000000100000cccciiiibbbbeeee"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, list: [T, EQ, NE, ULT, UGE, MI, PL, VS, VC, ULE, UGT, LT, GE, LE, GT]}
+      i:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      b:
+        operand: bound
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "IJ{cc} {index}, {bound}, {target}"

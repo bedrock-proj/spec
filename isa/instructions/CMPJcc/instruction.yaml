@@ -1,0 +1,51 @@
+title: "Compare And Jump Conditional"
+description: 'Compares two \BedrockRef{isa/registers/GENERAL#Rn} registers and branches on the selected condition.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that \BedrockRef{isa/instructions/CMPJcc} tests on the result of the comparison.'
+    role: value
+  rhs:
+    description: 'The value that \BedrockRef{isa/instructions/CMPJcc} subtracts from \texttt{lhs}.'
+    role: value
+    width: size
+  lhs:
+    description: 'The value that \BedrockRef{isa/instructions/CMPJcc} compares with \texttt{rhs}.'
+    role: value
+    width: size
+  target:
+    description: 'The displacement of the address that \BedrockRef{isa/instructions/CMPJcc} transfers control to when the condition is true.'
+    role: control_target
+forms:
+  - encoding: "11110100000yzzccccssssdddd"
+    fields:
+      y:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, range: {start: EQ, end: GT}}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "CMPJ{cc}.{size} {rhs}, {lhs}, {target}"

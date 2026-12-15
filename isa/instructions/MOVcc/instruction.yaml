@@ -1,0 +1,79 @@
+title: "Move Conditional"
+description: Copies source to destination only when the encoded condition is true.
+repeat: rep
+flags:
+  read:
+    condition: cc
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that selects whether \BedrockRef{isa/instructions/MOVcc} copies.'
+    role: value
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOVcc} copies when the condition is true.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the value when the condition is true.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010001zz011ccccsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - encoding: "11111100010001zz010ccccddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - encoding: "111101000101zzccccssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOV{cc}.{size} {src}, {dst}"

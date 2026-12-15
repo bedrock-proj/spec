@@ -1,5 +1,98 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/document.sty}[2026/08/26 Bedrock reference document commands]
+\ProvidesPackage{bedrock-reference/document}[2026/12/07 Bedrock reference document geometry, fonts, headings, front matter, and chapter assembly]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\input{t1cmtt.fd}
+\input{t1phv.fd}
+\DeclareFontShape{T1}{cmtt}{bx}{n}{<5><6><7><8>ectt0800<9><10><10.95><12><14.4><17.28><20.74><24.88><29.86><35.83>genb*ectt}{}
+\DeclareFontShape{T1}{phv}{m}{it}{<-> \Hv@@scale phvro8t}{}
+\RequirePackage{geometry}
+\geometry{paperwidth=6.93in,paperheight=9.11in,inner=0.56in,outer=0.46in,top=0.66in,bottom=0.66in,headheight=14pt}
+\RequirePackage{amsmath}
+\RequirePackage{enumitem}
+\RequirePackage{etoolbox}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[table]{xcolor}
+\RequirePackage{hyperref}
+\RequirePackage{import}
+
+\providecommand{\BedrockArchitectureName}{Bedrock}
+\providecommand{\BedrockDocumentTitle}{Bedrock Reference}
+\providecommand{\BedrockRunningTitle}{REFERENCE}
+\providecommand{\BedrockFooterTitle}{BEDROCK ARCHITECTURE}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  pdfauthor={Bedrock Architecture},
+  pdftitle={\BedrockDocumentTitle}
+}
+
+\definecolor{RuleGray}{gray}{0.18}
+\definecolor{LightRule}{gray}{0.80}
+\definecolor{BedrockMuted}{gray}{0.38}
+\definecolor{BedrockHeaderFill}{gray}{0.93}
+\definecolor{BedrockFixedFill}{gray}{0.86}
+\definecolor{BedrockVariableFill}{gray}{0.97}
+\definecolor{BedrockReservedFill}{gray}{0.94}
+
+\renewcommand{\@pnumwidth}{2.5em}
+\renewcommand{\@tocrmarg}{3.3em}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{1.5em}{3.2em}}
+\renewcommand*{\l@subsubsection}{\@dottedtocline{3}{3.8em}{3.8em}}
+\renewcommand*{\l@figure}{\@dottedtocline{1}{1.5em}{3.5em}}
+\let\l@table\l@figure
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\AtBeginDocument{\raggedright}
+\emergencystretch=2em
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\raggedbottom
+\setlist[itemize]{leftmargin=1.0em,itemsep=1pt,topsep=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small \BedrockArchitectureName}
+\fancyhead[RO]{\small \BedrockRunningTitle}
+\fancyfoot[LE,RO]{\small\thepage}
+\fancyfoot[LO,RE]{\small \BedrockFooterTitle}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\BedrockPartLabel}{%
+  \parbox{\textwidth}{%
+    \color{RuleGray}\bfseries\fontsize{22}{26}\selectfont
+    \MakeUppercase{\partname}\ \thepart
+    \hfill\color{BedrockMuted}\normalfont\small
+    \MakeUppercase{\BedrockArchitectureName}\ ARCHITECTURE\par}}
+
+\titleformat{\part}[display]
+  {\raggedright\normalfont}
+  {\BedrockPartLabel}
+  {1.20em}
+  {\color{RuleGray}\bfseries\fontsize{30}{34}\selectfont}
+  [\vspace{1.05em}{\color{RuleGray}\rule{\textwidth}{0.65pt}}]
+\titleformat{\section}{\large\bfseries\MakeUppercase}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\part}{0pt}{0pt}{0pt}
+\titlespacing*{\section}{0pt}{1.2em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.45em}
+\titlespacing*{\subsubsection}{0pt}{0.7em}{0.35em}
+
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\renewcommand{\thefigure}{\thesection-\arabic{figure}}
+\renewcommand{\thetable}{\thesection-\arabic{table}}
 
 \newcommand{\BedrockMakeTitlePage}[3]{%
   \pagenumbering{roman}
@@ -18,18 +111,45 @@
   \vfill
   \end{titlepage}}
 
-\newif\ifBedrockDocumentHasFigures
-\BedrockDocumentHasFigurestrue
-\newcommand{\BedrockFrontMatter}{%
+\NewDocumentCommand{\BedrockFrontMatter}{s}{%
   \tableofcontents
   \clearpage
   \listoftables
   \clearpage
-  \ifBedrockDocumentHasFigures
+  \IfBooleanF{#1}{%
     \listoffigures
     \clearpage
-  \fi
+  }%
   \pagenumbering{arabic}}
 
+% A root names each chapter in order with \BedrockChapter. Each extension's chapters.tex,
+% read by \BedrockExtension in the preamble, declares the sections it adds to a chapter
+% (\BedrockSection) and the chapters it adds (\BedrockNewChapter). Paths are relative to
+% the file that names them.
+\newcommand{\bedrock@extension}{}
+\newcommand{\bedrock@extension@chapters}{}
+\newcommand{\bedrock@extended@chapters}{}
+\newcommand{\BedrockExtension}[1]{%
+  \def\bedrock@extension{#1}%
+  \subimport{#1}{chapters}}
+\@onlypreamble\BedrockExtension
+\newcommand{\BedrockSection}[2]{%
+  \ifcsdef{bedrock@sections@#1}{}{\listgadd{\bedrock@extended@chapters}{#1}}%
+  \csxappto{bedrock@sections@#1}{\noexpand\subimport{\bedrock@extension}{#2}}}
+\@onlypreamble\BedrockSection
+\newcommand{\BedrockNewChapter}[1]{%
+  \xappto\bedrock@extension@chapters{\noexpand\clearpage\noexpand\subimport{\bedrock@extension}{#1}}}
+\@onlypreamble\BedrockNewChapter
+\newcommand{\BedrockChapter}[2]{%
+  \clearpage
+  \subimport{#1}{#2}%
+  \csuse{bedrock@sections@#2}%
+  \csgdef{bedrock@chapter@#2}{}}
+\newcommand{\BedrockExtensionChapters}{\bedrock@extension@chapters}
+\newcommand{\bedrock@check@chapter}[1]{%
+  \ifcsdef{bedrock@chapter@#1}{}{%
+    \PackageError{bedrock-reference}{An extension adds sections to chapter `#1', which the document does not have}
+      {Name the chapter with \protect\BedrockChapter, or correct the name in \protect\BedrockSection.}}}
+\AtEndDocument{\forlistloop{\bedrock@check@chapter}{\bedrock@extended@chapters}}
 
 \endinput

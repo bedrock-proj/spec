@@ -1,0 +1,71 @@
+title: "Test"
+description: 'Computes the bitwise AND of \texttt{lhs} and \texttt{rhs} and updates \BedrockRef{isa/registers/STATE/FLAGS} without storing the AND.'
+repeat: {repcc: computed}
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the low $n$ bits of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$ are all 0, for an operation size of $n$ bits; otherwise 0.'
+      N:
+        computed: 'Bit $n - 1$ of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$, for an operation size of $n$ bits.'
+      C: zero
+      V: zero
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  rhs:
+    description: 'The value that \BedrockRef{isa/instructions/TEST} ANDs with \texttt{lhs}.'
+    role: value
+    width: size
+  lhs:
+    description: 'The value that \BedrockRef{isa/instructions/TEST} ANDs with \texttt{rhs}.'
+    role: value
+    width: size
+forms:
+  - encoding: "00111zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "TEST.{size} {rhs}, {lhs}"
+  - encoding: "1111001111zz010sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: lhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "TEST.{size} {rhs}, {lhs}"
+  - encoding: "01111zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "TEST.{size} {rhs}, {lhs}"

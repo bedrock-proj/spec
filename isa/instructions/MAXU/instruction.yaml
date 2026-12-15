@@ -1,0 +1,61 @@
+title: "Unsigned Maximum"
+description: Writes the unsigned greater of source and destination to the destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MAXU} compares with \texttt{dst}.'
+    role: value
+    width: size
+  dst:
+    description: 'The other value of the comparison, and the location that receives the greater value.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111001001zz011ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MAXU.{size} {src}, {dst}"
+  - encoding: "1111001101zz011sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MAXU.{size} {src}, {dst}"
+  - encoding: "10001zz011ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MAXU.{size} {src}, {dst}"

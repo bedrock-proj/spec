@@ -1,0 +1,27 @@
+title: "Floating-Point Exchange"
+description: Exchanges the complete 64-bit values of two floating-point registers.
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  first:
+    description: 'One of the two F registers that \BedrockRef{isa/instructions/FXCHG} exchanges.'
+    role: value
+    width: !ref isa/size#Q
+  second:
+    description: 'The other of the two F registers that \BedrockRef{isa/instructions/FXCHG} exchanges.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "1010100000llllrrrr"
+    fields:
+      l:
+        operand: first
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      r:
+        operand: second
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FXCHG {first}, {second}"

@@ -1,0 +1,29 @@
+title: "Pop"
+description: 'Pops one 64-bit stack value into an \BedrockRef{isa/registers/GENERAL#Rn} or \BedrockRef{isa/registers/SEGMENT#SREG} destination.'
+repeat: {repcc: dst}
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: read
+    record: !ref isa/stack_records/VALUE
+operands:
+  dst:
+    description: 'The register that receives the value that \BedrockRef{isa/instructions/POP} reads from stack memory.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "100rrrr"
+    fields:
+      r:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "POP {dst}"
+  - encoding: "10111000010sss"
+    fields:
+      s:
+        operand: dst
+        type: register
+        register: !ref isa/registers/SEGMENT#SREG
+    syntax: "POP {dst}"

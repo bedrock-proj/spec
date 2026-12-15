@@ -1,0 +1,46 @@
+title: "Fast Protected Call"
+description: Installs an authenticated resident continuation.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: register
+    register: !ref isa/registers/LINK/LPC
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKL
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKH
+operands:
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/FPCALL} calls.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "10000001111001000z"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "FPCALL {target}"
+  - encoding: "10000001110eeeeeee"
+    fields:
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "FPCALL {target}"
+  - encoding: "10000001111000rrrr"
+    fields:
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "FPCALL {target}"

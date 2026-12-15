@@ -1,0 +1,115 @@
+title: "Convert to Unsigned Word Integer"
+description: 'Converts an \BedrockRef{isa/size#H}/\BedrockRef{isa/size#S}/\BedrockRef{isa/size#D} floating-point value to an unsigned \BedrockRef{isa/size#W} integer.'
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'A conversion to an integer is invalid.'
+      NX:
+        accrued: 'A valid conversion to an integer changes the value.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FCVTUW} converts.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the converted value.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "111110111011000001ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#H
+    syntax: "FCVTUW.{size} {src}, {dst}"
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
+  - encoding: "111110110100101sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#H
+    syntax: "FCVTUW.{size} {src}, {dst}"
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
+  - encoding: "111110111010100001ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#S
+    syntax: "FCVTUW.{size} {src}, {dst}"
+  - encoding: "111110110011101sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#S
+    syntax: "FCVTUW.{size} {src}, {dst}"
+  - encoding: "111110111011100001ssssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: size
+        size: !ref isa/size#D
+    syntax: "FCVTUW.{size} {src}, {dst}"
+  - encoding: "111110110101101sssseeeeeee"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    fixed:
+      - operand: size
+        size: !ref isa/size#D
+    syntax: "FCVTUW.{size} {src}, {dst}"

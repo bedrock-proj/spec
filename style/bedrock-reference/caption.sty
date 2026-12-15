@@ -1,0 +1,26 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/caption}[2026/12/04 Bedrock table and figure captions]
+
+\RequirePackage{longtable}
+\ifdefined\captionsetup\else\RequirePackage{caption}\fi
+
+\captionsetup{
+  font={small,bf},
+  labelsep=period,
+  justification=centering,
+  singlelinecheck=true,
+  hypcap=false,
+  skip=4pt
+}
+\captionsetup[longtable]{aboveskip=2pt,belowskip=4pt}
+
+\newcommand{\BedrockCaption}[1]{%
+  \par\smallskip
+  {\centering\small\bfseries #1\par}%
+  \smallskip}
+
+\newcommand{\BedrockFigureCaption}[1]{\captionof{figure}{#1}}
+
+\newcommand{\BedrockFigureCaptionAndLabel}[2]{\captionof{figure}{#2}\label{#1}}
+
+\endinput

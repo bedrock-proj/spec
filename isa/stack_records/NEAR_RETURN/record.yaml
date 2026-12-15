@@ -1,0 +1,5 @@
+title: "near return record"
+align: 8
+slots:
+  - registers: !ref isa/registers/SPECIAL/PC
+    description: 'The continuation \BedrockRef{isa/registers/SPECIAL/PC}.'

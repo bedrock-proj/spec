@@ -1,0 +1,16 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/HALT} retires with the following instruction as its \gls{continuation}.
+The executing \gls{LOGICAL_PROCESSOR} then enters the halted state and stops instruction fetch.
+
+At each instruction boundary in the halted state, the processor applies the rules of the
+\nameref{bedrock-section:events:event-priority} section and the
+\nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter.
+When an \BedrockRef{isa/event/NMI} or a maskable interrupt is admissible, the logical processor delivers it with
+the continuation as its saved PC, and the halted state ends. A pending \BedrockRef{isa/event/NMI} or maskable
+interrupt that is not admissible does not end the halted state. The delivery comes before the continuation executes.
+The entry of any event ends the halted state. For example, when \BedrockRef{isa/registers/STATE/STATUS#TF} is 1,
+\BedrockRef{isa/event/EXCEPTION/SINGLE_STEP} enters after \BedrockRef{isa/instructions/HALT} retires, and its
+handler executes at once.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/HALT} raises no event of its own.

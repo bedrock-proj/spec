@@ -1,0 +1,32 @@
+title: "Bit Clear"
+description: Clears destination bits selected by the source operand.
+repeat: {repcc: dst}
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BIC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The mask of the bits that \BedrockRef{isa/instructions/BIC} clears in \texttt{dst}.'
+    role: value
+    width: size
+  dst:
+    description: 'The value whose bits \BedrockRef{isa/instructions/BIC} clears, and the location that receives the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "111111000101010011zz000000ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "BIC.{size} {src}, {dst}"

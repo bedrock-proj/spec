@@ -1,0 +1,12 @@
+title: "segment registers"
+width: 64
+fields:
+  - name: SREG
+    bits: 3
+    selects: register
+registers:
+  - CS
+  - DS
+  - SS
+  - XS
+  - GS{n}

@@ -1,0 +1,7 @@
+instruction: !ref isa/instructions/CALL
+forms:
+  direct: !ref elf/relocations/R_BEDROCK_CALL32S
+  direct_short: !ref elf/relocations/R_BEDROCK_CALL16S
+  plt: !ref elf/relocations/R_BEDROCK_PLT32S
+  plt_short: !ref elf/relocations/R_BEDROCK_PLT16S
+  plt_address: !ref elf/relocations/R_BEDROCK_PLT64

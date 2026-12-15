@@ -1,0 +1,9 @@
+encoding: {INDEX: 0x0002}
+description: "Timebase rate accuracy."
+layout:
+  pattern: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+  fields:
+    - name: MAX_RATE_ERROR_PPB
+      letter: E
+      type: number
+      description: 'Upper bound of the relative error of the timebase rate, in parts per billion. 0 means that the implementation does not report a bound.'

@@ -1,0 +1,4 @@
+description: 'A field value is outside the values its operand allows, or \BedrockRef{isa/instructions/REPcc#REP} or \BedrockRef{isa/instructions/REPcc} has a body that it cannot repeat.'
+encoding: {SELECTOR: 0x12}
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

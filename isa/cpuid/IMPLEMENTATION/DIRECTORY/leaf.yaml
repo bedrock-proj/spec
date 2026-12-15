@@ -1,0 +1,2 @@
+encoding: {LEAF: 0x0000}
+description: "The header gives the highest leaf of the class."

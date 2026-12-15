@@ -1,0 +1,9 @@
+title: "Integer Immediate"
+value: {field: d}
+description: Immediate value.
+fields:
+  d:
+    type: size
+    size: {collection: !ref isa/size#SIZE_BWLQ}
+variants:
+  - encoding: "00111dd"

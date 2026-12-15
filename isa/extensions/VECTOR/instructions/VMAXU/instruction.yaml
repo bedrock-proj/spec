@@ -1,0 +1,86 @@
+title: "Vector Unsigned Maximum"
+description: Selects the greater unsigned value from each active destination/source element pair.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The second operand of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The first operand of each element, and the location that receives the results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111101111000110zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VMAXU.{size} {govern}, {src}, {dst}"
+  - encoding: "11111110000000100001zz1011ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VMAXU.{size} {govern}, {src}, {dst}"
+  - encoding: "11111110000000100001zz1100ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VMAXU.{size} {govern}, {src}, {dst}"

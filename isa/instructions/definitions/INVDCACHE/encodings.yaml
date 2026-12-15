@@ -1,8 +1,0 @@
-encodings:
-  ea_e:
-    pattern: 11101000100eeeeeee
-    syntax: INVDCACHE <ea>(e)
-    fields:
-      e:
-        role: target
-        type: base.field_types.EA

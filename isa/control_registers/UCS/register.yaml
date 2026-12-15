@@ -1,0 +1,5 @@
+description: "User-return code-segment value."
+encoding: {selector: 0x010A}
+layout: !ref isa/data_formats/SEGMENT
+state: !ref isa/registers/SEGMENT/CS
+reset: 0

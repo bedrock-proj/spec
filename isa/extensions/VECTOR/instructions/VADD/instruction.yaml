@@ -1,0 +1,89 @@
+title: "Vector Add"
+description: Adds corresponding active integer vector elements.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The second operand of each element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The first operand of each element, and the location that receives the results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VADD.{size} {govern}, {src}, {dst}"

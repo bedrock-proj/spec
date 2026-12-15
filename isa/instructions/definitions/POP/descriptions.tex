@@ -1,7 +1,0 @@
-POP loads one 64-bit stack value into an Rn or SREG destination and advances SP. The destination and updated SP commit together.
-
-POP reads and validates the stack value without changing (:term:base.terms.architectural_state:). For an SREG destination, segment-image
-validation completes before commit. It then updates the destination and SP together; any preceding access or
-validation fault leaves both unchanged.
-
-POP SS performs the read using the old SS and exposes the new SS only at the final commit.

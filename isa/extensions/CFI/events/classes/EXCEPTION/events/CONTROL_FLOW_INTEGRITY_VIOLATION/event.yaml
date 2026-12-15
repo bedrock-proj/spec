@@ -1,6 +1,0 @@
-name: Control-Flow Integrity Violation
-summary: An enforced indirect landing or protected return fails validation.
-code: 0x44
-family: CONTROL_FLOW_INTEGRITY
-frame: error
-payload: [CFI_CAUSE]

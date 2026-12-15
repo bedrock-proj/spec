@@ -1,0 +1,4 @@
+A program of the medium model has its code, its GOT and its PLT within a signed 32-bit displacement of each other.
+Its data may be at any 64-bit address. Branches and calls use 32-bit relative targets. Code loads the full address of a
+variable from the GOT slot of the variable, which a 32-bit displacement reaches. A static linker may address the variable
+directly instead of through the GOT, as \nameref{bedrock-section:dynamic_linking:got-relaxation} gives.

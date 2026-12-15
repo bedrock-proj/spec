@@ -1,0 +1,74 @@
+title: "Add With Carry"
+description: Adds source and carry-in to the destination, writes the modular sum, and updates ZNCV.
+repeat: {repcc: dst}
+flags:
+  read: {collection: !ref isa/registers/STATE/FLAGS, list: [C]}
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the low $n$ bits of $\mathtt{dst} + \mathtt{src}$ plus the incoming C are all 0, for an operation size of $n$ bits; otherwise 0.'
+      N:
+        computed: 'Bit $n - 1$ of $\mathtt{dst} + \mathtt{src}$ plus the incoming C, for an operation size of $n$ bits.'
+      C:
+        computed: '1 when the unsigned value of $\mathtt{dst} + \mathtt{src}$ plus the incoming C is $2^{n}$ or more, for an operation size of $n$ bits; otherwise 0.'
+      V:
+        computed: '1 when the signed value of $\mathtt{dst} + \mathtt{src}$ plus the incoming C is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/ADC} adds to \texttt{dst} with the incoming carry.'
+    role: value
+    width: size
+  dst:
+    description: 'The first addend, and the location that receives the sum.'
+    role: value
+    width: size
+forms:
+  - encoding: "10000zz100ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "ADC.{size} {src}, {dst}"
+  - encoding: "1111001100zz100sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "ADC.{size} {src}, {dst}"
+  - encoding: "1111001000zz100sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      s:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "ADC.{size} {src}, {dst}"

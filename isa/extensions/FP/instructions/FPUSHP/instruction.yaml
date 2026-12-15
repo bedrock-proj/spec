@@ -1,0 +1,23 @@
+title: "Floating-Point Push Register Pair"
+description: Pushes one floating-point register pair selected by an inline pair index.
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/PAIR
+operands:
+  src:
+    description: 'The pair of F registers that \BedrockRef{isa/instructions/FPUSHP} pushes.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+forms:
+  - encoding: "0100iii"
+    fields:
+      i:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#FPAIRn
+    syntax: "FPUSHP {src}"

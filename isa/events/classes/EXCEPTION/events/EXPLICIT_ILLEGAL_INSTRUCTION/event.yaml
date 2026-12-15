@@ -1,6 +1,0 @@
-name: Explicit Illegal Instruction
-summary: Execution of the architected illegal-instruction operation deliberately raises this event.
-code: 0x14
-family: INSTRUCTION_VALIDATION
-frame: basic
-

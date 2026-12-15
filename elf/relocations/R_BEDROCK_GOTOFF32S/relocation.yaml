@@ -1,0 +1,14 @@
+number: 27
+description: "Offset from the GOT base in a 32-bit field."
+calculation: "{symbol} + {addend} - {got_base}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: gotoff32s
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {operand: immediate}
+  - {form: !ref isa/ea/EA/IMM}
+  - data

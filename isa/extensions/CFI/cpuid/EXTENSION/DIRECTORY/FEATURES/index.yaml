@@ -1,0 +1,7 @@
+layout:
+  pattern: "__________________________________________________________C_____"
+  fields:
+    - name: CFI
+      letter: C
+      type: predicate
+      description: "Control-flow integrity extension."

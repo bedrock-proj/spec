@@ -1,0 +1,32 @@
+title: "Read Segment Register"
+description: 'Reads an \BedrockRef{isa/registers/SEGMENT#SREG} or the current \BedrockRef{isa/registers/SEGMENT/CS} value into an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+operands:
+  src:
+    description: 'The segment register that \BedrockRef{isa/instructions/RDSEG} reads.'
+    role: value
+  dst:
+    description: 'Receives the value of the segment register.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101111111sssdddd"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/SEGMENT#SREG
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDSEG {src}, {dst}"
+  - encoding: "11101101010000dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    fixed:
+      - operand: src
+        register: !ref isa/registers/SEGMENT/CS
+    syntax: "RDSEG {src}, {dst}"

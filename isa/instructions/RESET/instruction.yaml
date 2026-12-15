@@ -1,0 +1,19 @@
+title: "Reset"
+description: 'Performs a warm reset, which preserves \BedrockRef{isa/control_registers/BOOTPC} and \BedrockRef{isa/control_registers/BOOTCFG}.'
+privilege: supervisor
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: zero
+      N: zero
+      C: zero
+      V: zero
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/control_registers/BOOTPC
+forms:
+  - encoding: "10111000000001"
+    syntax: "RESET"

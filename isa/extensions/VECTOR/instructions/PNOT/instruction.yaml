@@ -1,0 +1,19 @@
+title: "Predicate Bitwise NOT"
+description: Complements every bit of the packed predicate value of the destination.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  dst:
+    description: 'The predicate that \BedrockRef{isa/instructions/PNOT} complements, and the predicate register that receives the result.'
+    role: value
+forms:
+  - encoding: "1111101001110000000010pppp"
+    fields:
+      p:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    syntax: "PNOT {dst}"

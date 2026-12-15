@@ -1,0 +1,15 @@
+title: "Stack-Pointer Indexed"
+description: "Stack pointer and predecremented scaled index."
+variants:
+  - encoding: "100010100001iiii"
+fields:
+  i:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/SP
+  index:
+    field: i
+    update: pre_dec
+  segment: {register: !ref isa/registers/SEGMENT/SS}

@@ -1,0 +1,32 @@
+title: "CRC-32C Update"
+description: Updates a 32-bit CRC-32C accumulator with selected source bytes.
+repeat: {repcc: dst}
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CRC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The data that \BedrockRef{isa/instructions/CRC32C} consumes.'
+    role: value
+    width: size
+  dst:
+    description: 'The accumulator in its low 32 bits, and the location that receives the new accumulator.'
+    role: value
+    width: !ref isa/size#L
+forms:
+  - encoding: "111111000101011010zz000ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CRC32C.{size} {src}, {dst}"

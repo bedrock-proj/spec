@@ -1,5 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-outputs:
-  package: rtl/bedrock_decode_pkg.sv

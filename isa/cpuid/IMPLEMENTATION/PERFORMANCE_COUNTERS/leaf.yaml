@@ -1,0 +1,7 @@
+encoding: {LEAF: 0x0002}
+description: 'The presence of each standard \BedrockRef{isa/instructions/RDPMC} counter.'
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - CYCLE
+  - INSTRET
+  - PTWALK

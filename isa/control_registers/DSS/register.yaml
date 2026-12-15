@@ -1,0 +1,4 @@
+description: "Double-fault stack-segment value."
+encoding: {selector: 0x0230}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

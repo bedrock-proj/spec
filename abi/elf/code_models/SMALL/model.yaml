@@ -1,8 +1,0 @@
-placement: Referenced code, data, GOT, and PLT occupy one signed 32-bit relative window.
-strategy: PC-relative access with GOT and PLT paths for interposable symbols.
-default_relocations:
-- base.relocations.R_BEDROCK_BRDISP32S
-- base.relocations.R_BEDROCK_CALL32S
-- base.relocations.R_BEDROCK_GOTPCREL32S
-- base.relocations.R_BEDROCK_PLT32S
-- base.relocations.R_BEDROCK_TLSDESC_GOTPCREL32S

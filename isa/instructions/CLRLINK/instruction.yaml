@@ -1,0 +1,10 @@
+title: "Clear Resident Link"
+description: Atomically discards the resident continuation.
+implicit:
+  - type: register
+    register: !ref isa/registers/LINK/LPC
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+forms:
+  - encoding: "01110000000000"
+    syntax: "CLRLINK"

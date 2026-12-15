@@ -1,0 +1,24 @@
+fields:
+  - name: SIZE_VL
+    bits: 3
+table:
+  - name: VL128
+    title: "128-bit vector"
+    bytes: 16
+    encoding: {SIZE_VL: 0}
+  - name: VL256
+    title: "256-bit vector"
+    bytes: 32
+    encoding: {SIZE_VL: 1}
+  - name: VL512
+    title: "512-bit vector"
+    bytes: 64
+    encoding: {SIZE_VL: 2}
+  - name: VL1024
+    title: "1024-bit vector"
+    bytes: 128
+    encoding: {SIZE_VL: 3}
+  - name: VL2048
+    title: "2048-bit vector"
+    bytes: 256
+    encoding: {SIZE_VL: 4}

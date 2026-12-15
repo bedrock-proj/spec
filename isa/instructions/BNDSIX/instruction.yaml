@@ -1,0 +1,67 @@
+title: "Signed Bounds Check Inclusive-Exclusive"
+description: Checks whether a signed value is in the inclusive-exclusive interval [lo, hi).
+repeat: {repcc: computed}
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: zero
+      N: zero
+      C: zero
+      V:
+        computed: '1 when $\mathtt{value}$, as a signed integer, is outside the interval $[\mathtt{lo}, \mathtt{hi})$; otherwise 0.'
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  lo:
+    description: 'The inclusive lower bound of the interval.'
+    role: value
+    width: size
+  hi:
+    description: 'The exclusive upper bound of the interval.'
+    role: value
+    width: size
+  value:
+    description: 'The value that \BedrockRef{isa/instructions/BNDSIX} checks against the interval.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010000zz001llllhhhheeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      l:
+        operand: lo
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      h:
+        operand: hi
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: value
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "BNDSIX.{size} {lo}, {value}, {hi}"
+  - encoding: "11111100000000zz000001llllvvvvhhhh"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      l:
+        operand: lo
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: value
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      h:
+        operand: hi
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "BNDSIX.{size} {lo}, {value}, {hi}"

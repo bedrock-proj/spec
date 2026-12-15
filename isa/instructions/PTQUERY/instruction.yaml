@@ -1,0 +1,66 @@
+title: "Page Table Query"
+description: Reads the selected raw page-table descriptor without changing translation state.
+privilege: supervisor
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the requested descriptor is present and structurally valid under the table-pointer or leaf layout that its T bit selects at that level; otherwise 0, also when the query is unsuccessful.'
+      N: zero
+      C: zero
+      V: zero
+implicit:
+  - type: register
+    register: !ref isa/control_registers/PTCR
+operands:
+  pt_level:
+    description: 'The page-table level of the descriptor that \BedrockRef{isa/instructions/PTQUERY} reads.'
+    role: value
+  src:
+    description: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. \BedrockRef{isa/instructions/PTQUERY} does not read the byte.'
+    role: address
+    width: !ref isa/size#Q
+  dst:
+    description: 'The register that receives the raw descriptor, or 0.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111101101100iiiddddeeeeeee"
+    fields:
+      i:
+        operand: pt_level
+        type: immediate
+        signed: false
+        value: enumeration
+        allowed:
+          start: 1
+          end: 4
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "PTQUERY {pt_level}, {src}, {dst}"
+  - encoding: "111101100111000iiissssdddd"
+    fields:
+      i:
+        operand: pt_level
+        type: immediate
+        signed: false
+        value: enumeration
+        allowed:
+          start: 1
+          end: 4
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "PTQUERY {pt_level}, {src}, {dst}"

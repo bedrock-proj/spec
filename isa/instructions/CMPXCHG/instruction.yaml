@@ -1,0 +1,54 @@
+title: "Compare And Exchange"
+description: Atomically compares memory with the expected register, conditionally stores, and returns the observed value.
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the memory value equals the original value of $\mathtt{expected}$ and the instruction stores $\mathtt{desired}$; otherwise 0.'
+      N: zero
+      C: zero
+      V: zero
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  expected:
+    description: 'The value that \BedrockRef{isa/instructions/CMPXCHG} compares with memory, and the register that receives the value that it reads.'
+    role: value
+    width: size
+  desired:
+    description: 'The value that \BedrockRef{isa/instructions/CMPXCHG} stores when the comparison succeeds.'
+    role: value
+    width: size
+  memory:
+    description: 'The location that \BedrockRef{isa/instructions/CMPXCHG} reads, compares and conditionally writes.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010100zzoooxxxxddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      o:
+        operand: order
+        type: table
+        table: {collection: !ref isa/memory/order#order}
+      x:
+        operand: expected
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: desired
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "CMPXCHG.{size}/{order} {expected}, {desired}, {memory}"

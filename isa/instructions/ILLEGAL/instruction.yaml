@@ -1,0 +1,5 @@
+title: "Illegal Instruction"
+description: Raises an illegal-instruction exception.
+forms:
+  - encoding: "0000000"
+    syntax: "ILLEGAL"

@@ -1,5 +1,0 @@
-name: Relax
-summary: Permits a finite implementation-selected delay, including zero.
-route: core_control
-privileged: false
-operands: {}

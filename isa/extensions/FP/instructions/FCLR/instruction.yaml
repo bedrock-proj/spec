@@ -1,0 +1,19 @@
+title: "Floating-Point Clear"
+description: Writes positive zero to the complete 64-bit floating-point destination.
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  dst:
+    description: 'The register that receives positive zero.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101100000dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FCLR {dst}"

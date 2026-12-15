@@ -1,0 +1,23 @@
+title: "Push Register Pair"
+description: 'Pushes one \BedrockRef{isa/registers/GENERAL#Rn} register pair selected by an inline pair index.'
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/PAIR
+operands:
+  src:
+    description: 'The register pair that \BedrockRef{isa/instructions/PUSHP} writes to stack memory.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+forms:
+  - encoding: "0010iii"
+    fields:
+      i:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#PAIRn
+    syntax: "PUSHP {src}"

@@ -1,0 +1,8 @@
+title: "System Call"
+description: 'Raises the \BedrockRef{isa/event/EXCEPTION/SYSTEM_CALL} architectural event.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/STATUS
+forms:
+  - encoding: "0000101"
+    syntax: "SYSCALL"

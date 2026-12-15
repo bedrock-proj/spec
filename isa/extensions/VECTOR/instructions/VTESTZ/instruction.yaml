@@ -1,0 +1,74 @@
+title: "Vector Bitwise Test Zero"
+description: Sets the predicate element of each active element whose element-wise AND is zero.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  lhs:
+    description: 'The first operand of the AND that \BedrockRef{isa/instructions/VTESTZ} tests.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  rhs:
+    description: 'The second operand of the AND that \BedrockRef{isa/instructions/VTESTZ} tests.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The predicate register that receives the result.'
+    role: value
+forms:
+  - encoding: "111111011000zz00ppppqqqqvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      q:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VTESTZ.{size} {govern}, {lhs}, {rhs}, {dst}"
+  - encoding: "11111110000000101000zzppppqqqqvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      q:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VTESTZ.{size} {govern}, {lhs}, {rhs}, {dst}"

@@ -1,0 +1,2 @@
+encoding: {FRAME_TYPE: 3}
+payload_slots: {collection: !ref isa/event/frame, list: [ERROR_CODE, FAULT_EA, FAULT_LINEAR, EVENT_AUX]}

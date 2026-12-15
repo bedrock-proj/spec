@@ -1,0 +1,4 @@
+description: "Signed to binary64"
+operator: convert
+returns: !ref "c/abi/types#double"
+parameters: [!ref "c/abi/types#__int128"]

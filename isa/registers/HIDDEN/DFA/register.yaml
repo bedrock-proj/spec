@@ -1,0 +1,2 @@
+description: 'Current double-fault state. The commit of a \BedrockRef{isa/event/error_codes/DELIVERY_FAILURE} entry sets it. A delivery failure while it is set enters shutdown.'
+reset: 0

@@ -1,0 +1,35 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Record Style Test}
+\newcommand{\BedrockRunningTitle}{RECORD TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Record Style Test}{}{}
+\BedrockFrontMatter
+\section{Memory Records and Stack Frames}
+
+\begin{BedrockMemoryRecordDiagram}{User State Record}
+\BedrockMemoryRecordSlot{0}{header}
+\BedrockMemoryRecordZeroSlot{8}{reserved}
+\BedrockMemoryRecordSeriesBegin{16}{$16 \times 8$ bytes}
+\BedrockMemoryRecordSeriesRow{R0}
+\BedrockMemoryRecordSeriesEllipsis
+\BedrockMemoryRecordSeriesRow{R15}
+\BedrockMemoryRecordSeriesEnd
+\end{BedrockMemoryRecordDiagram}
+
+\begin{BedrockListedStackFrameDiagram}[top-bit=63,pointer=SP,note={8-byte slots; payload: 16-byte aligned}]{ISA Event Frame}
+\BedrockStackFrameSlot{+24}{SAVED\_SS}
+\BedrockStackFrameSlot{+16}{SAVED\_PC}
+\BedrockStackFrameSlot{+8}{EVENT\_INFO}
+\BedrockStackFramePointerSlot{+0}{FRAME\_CONTROL}
+\BedrockStackFramePayload{+64}{ERROR\_CODE}
+\end{BedrockListedStackFrameDiagram}
+
+\begin{BedrockStackFrameDiagram}[top-bit=63,pointer=SP]{C ABI Callee Entry Stack}
+\BedrockStackFrameSlot{+16}{outgoing arg 2}
+\BedrockStackFrameSlot{+8}{outgoing arg 1}
+\BedrockStackFramePointerSlot{+0}{return address}
+\end{BedrockStackFrameDiagram}
+\BedrockRecordSize{16}{16}
+
+\end{document}

@@ -1,9 +1,0 @@
-name: Switch Page Table
-summary: Atomically installs PTCR and clears ASCR as a page-table switch.
-route: tlb_and_context
-privileged: true
-operands:
-  new_ptcr:
-    role: source
-    access: read
-    value_type: integer

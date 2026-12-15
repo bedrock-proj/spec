@@ -1,0 +1,88 @@
+title: "Compare"
+description: 'Subtracts \texttt{rhs} from \texttt{lhs} and updates \BedrockRef{isa/registers/STATE/FLAGS} without storing the difference.'
+repeat: {repcc: computed}
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the low $n$ bits of $\mathtt{lhs} - \mathtt{rhs}$ are all 0, for an operation size of $n$ bits; otherwise 0.'
+      N:
+        computed: 'Bit $n - 1$ of $\mathtt{lhs} - \mathtt{rhs}$, for an operation size of $n$ bits.'
+      C:
+        computed: '1 when the unsigned value of $\mathtt{lhs} - \mathtt{rhs}$ is less than 0, for an operation size of $n$ bits; otherwise 0. A 1 is a borrow.'
+      V:
+        computed: '1 when the signed value of $\mathtt{lhs} - \mathtt{rhs}$ is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  rhs:
+    description: 'The value that \BedrockRef{isa/instructions/CMP} subtracts from \texttt{lhs}.'
+    role: value
+    width: size
+  lhs:
+    description: 'The value that \BedrockRef{isa/instructions/CMP} subtracts \texttt{rhs} from.'
+    role: value
+    width: size
+forms:
+  - encoding: "00011zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CMP.{size} {rhs}, {lhs}"
+  - encoding: "00011zzsssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: lhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "CMP.{size} {rhs}, {lhs}"
+  - encoding: "01011zzddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "CMP.{size} {rhs}, {lhs}"
+  - encoding: "1111000000zzsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: lhs
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "CMP.{size} {rhs}, {lhs}"

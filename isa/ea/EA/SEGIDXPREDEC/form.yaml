@@ -1,0 +1,22 @@
+title: "Explicit-Segment Indexed"
+description: "Explicit segment, register base and predecremented scaled index."
+variants:
+  - encoding: "1sss0001bbbbiiii"
+fields:
+  s:
+    type: register
+    register: !ref isa/registers/SEGMENT#SREG
+  b:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+  i:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  segment:
+    field: s
+  base:
+    field: b
+  index:
+    field: i
+    update: pre_dec

@@ -1,9 +1,0 @@
-name: Call
-summary: Pushes the continuation PC and atomically transfers control to the validated target.
-route: control_flow
-privileged: false
-operands:
-  target:
-    role: control_target
-    access: read
-    value_type: integer

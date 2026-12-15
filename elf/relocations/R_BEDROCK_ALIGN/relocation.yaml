@@ -1,0 +1,4 @@
+number: 53
+description: "Padding that the linker shortens to keep an alignment."
+places:
+  - {instruction: !ref isa/instructions/NOP}

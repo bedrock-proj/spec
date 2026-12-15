@@ -1,0 +1,27 @@
+title: "Write Floating-Point Flags"
+description: 'Writes the accrued floating-point exception flags from an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV: {copied: {from: [src]}}
+      DZ: {copied: {from: [src]}}
+      OF: {copied: {from: [src]}}
+      UF: {copied: {from: [src]}}
+      NX: {copied: {from: [src]}}
+implicit:
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src:
+    description: 'The general register whose low bits \BedrockRef{isa/instructions/WRFFLAGS} writes to \BedrockRef{isa/registers/STATE/FFLAGS}.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "11101101001011ssss"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "WRFFLAGS {src}"

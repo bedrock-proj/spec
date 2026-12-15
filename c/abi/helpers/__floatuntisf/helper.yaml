@@ -1,0 +1,4 @@
+description: "Unsigned to binary32"
+operator: convert
+returns: !ref "c/abi/types#float"
+parameters: [!ref "c/abi/types#unsigned __int128"]

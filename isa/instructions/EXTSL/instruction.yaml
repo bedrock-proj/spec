@@ -1,0 +1,46 @@
+title: "Sign Extend To Long"
+description: Sign-extends the selected source width to a longword EA destination.
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/EXTSL} extends.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the extended value.'
+    role: value
+    width: !ref isa/size#L
+forms:
+  - encoding: "11110011010z111sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "EXTSL.{size} {src}, {dst}"
+  - encoding: "11110000010zsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BW}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "EXTSL.{size} {src}, {dst}"

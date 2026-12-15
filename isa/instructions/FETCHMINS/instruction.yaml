@@ -1,0 +1,38 @@
+title: "Atomic Fetch Signed Minimum"
+description: Atomically stores the signed minimum of memory and the value and returns the old value.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#ATOMIC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  value:
+    description: 'The second operand of the operation, and the register that receives the old value at \texttt{memory}.'
+    role: value
+    width: size
+  memory:
+    description: 'The location that \BedrockRef{isa/instructions/FETCHMINS} reads and replaces.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010010zz0111ooosssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      o:
+        operand: order
+        type: table
+        table: {collection: !ref isa/memory/order#order}
+      s:
+        operand: value
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "FETCHMINS.{size}/{order} {value}, {memory}"

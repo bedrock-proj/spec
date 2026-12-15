@@ -1,0 +1,4 @@
+description: "Architectural event-entry code-segment value."
+encoding: {selector: 0x0111}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

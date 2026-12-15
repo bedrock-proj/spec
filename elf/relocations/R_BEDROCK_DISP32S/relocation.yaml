@@ -1,0 +1,13 @@
+number: 11
+description: "Absolute address in a 32-bit EA payload."
+calculation: "{symbol} + {addend}"
+field:
+  bits: 32
+  signedness: signed
+  overflow: check
+notation: disp32s
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/SPDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {form: !ref isa/ea/EA/ABS}

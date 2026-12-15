@@ -1,0 +1,15 @@
+title: "Invalidate TLB By ASID"
+description: Invalidates the TLB entries of an ASID.
+privilege: supervisor
+operands:
+  asid:
+    description: 'The 16-bit ASID whose translations \BedrockRef{isa/instructions/INVASID} invalidates.'
+    role: value
+forms:
+  - encoding: "111011110000000100"
+    payload:
+      - operand: asid
+        type: immediate
+        bytes: 2
+        signed: false
+    syntax: "INVASID {asid}"

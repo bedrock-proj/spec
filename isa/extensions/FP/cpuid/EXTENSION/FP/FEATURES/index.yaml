@@ -1,0 +1,9 @@
+encoding: {INDEX: 0x0001}
+description: "Floating-point feature bits."
+layout:
+  pattern: "_______________________________________________________________F"
+  fields:
+    - name: FP16_CONVERT
+      letter: F
+      type: predicate
+      description: "Binary16 conversion. It does not advertise binary16 arithmetic."

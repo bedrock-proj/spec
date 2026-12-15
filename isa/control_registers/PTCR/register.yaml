@@ -1,0 +1,15 @@
+description: "Page-table root and translation control."
+encoding: {selector: 0x0000}
+layout:
+  pattern: "________RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR__________TTTP"
+  fields:
+    - name: ROOT_PAGE
+      letter: R
+      description: Physical frame number of the selected page-table root.
+    - name: TT
+      letter: T
+      description: Complete translation-table format selector.
+    - name: PE
+      letter: P
+      description: Page-table translation enable.
+reset: 0

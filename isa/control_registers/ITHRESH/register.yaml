@@ -1,0 +1,9 @@
+description: "Interrupt-identity priority threshold."
+encoding: {selector: 0x0301}
+layout:
+  pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
+  fields:
+    - name: THRESHOLD
+      letter: T
+      description: An identity numerically less than the threshold passes it. Every identity passes a threshold of 0.
+reset: 0

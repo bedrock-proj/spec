@@ -1,0 +1,13 @@
+encoding: {INDEX: 0x0002}
+description: "Architecture and implementation revisions."
+layout:
+  pattern: "________________________________IIIIIIIIIIIIIIIIAAAAAAAAAAAAAAAA"
+  fields:
+    - name: ARCHITECTURE_REVISION
+      letter: A
+      type: number
+      description: 'Unsigned 16-bit revision of the base ISA definition selected by \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#ARCHITECTURE_ID}.'
+    - name: IMPLEMENTATION_REVISION
+      letter: I
+      type: number
+      description: 'Unsigned revision that the vendor assigns. Software compares it only when \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#VENDOR_ID} and \BedrockRef{isa/cpuid/BASE/IDENTITY/IDENTITY#IMPLEMENTATION_ID} match.'

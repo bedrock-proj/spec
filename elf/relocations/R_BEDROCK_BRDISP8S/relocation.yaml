@@ -1,0 +1,11 @@
+number: 17
+description: "Branch target in an 8-bit displacement."
+calculation: "{symbol} + {addend} - {place}"
+field:
+  bits: 8
+  signedness: signed
+  overflow: check
+notation: brdisp8s
+places:
+  - operand: displacement
+    instructions: {collection: !ref isa/instructions, list: [JMP, Jcc, CMPJcc, TESTJcc]}

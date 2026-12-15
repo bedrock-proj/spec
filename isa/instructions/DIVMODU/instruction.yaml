@@ -1,0 +1,62 @@
+title: "Unsigned Divide With Remainder"
+description: Divides the unsigned dividend in the quotient register by the source operand and writes the quotient and the remainder.
+repeat: {repcc: quotient}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The divisor.'
+    role: value
+    width: size
+  quotient:
+    description: 'The dividend, and the location that receives the quotient.'
+    role: value
+    width: size
+  remainder:
+    description: 'The location that receives the remainder.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010001zz001qqqqrrrreeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      q:
+        operand: quotient
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      r:
+        operand: remainder
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "DIVMODU.{size} {src}, {quotient}, {remainder}"
+    overlaps:
+      - operands: [quotient, remainder]
+  - encoding: "11111100000000zz001001eeeeqqqqrrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      q:
+        operand: quotient
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      r:
+        operand: remainder
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "DIVMODU.{size} {src}, {quotient}, {remainder}"
+    overlaps:
+      - operands: [quotient, remainder]

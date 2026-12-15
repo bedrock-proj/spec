@@ -1,0 +1,21 @@
+\BedrockSemanticsItem{Effect}
+Let $k$ be \texttt{count} as an unsigned integer. For each active element $i$, when $i + k$ is less than the element
+count, \BedrockRef{isa/instructions/VSLIDEDN} writes element $i + k$ of the old \texttt{dst} to
+element $i$ of \texttt{dst}. Otherwise, it writes 0 to element $i$ of \texttt{dst}.
+\BedrockRef{isa/instructions/VSLIDEDN} reads every element of \texttt{dst} before it writes any
+element of \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+For example, when VLEN is 128 and the size is \BedrockRef{isa/size#L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$
+and $a_3$. \texttt{govern} has bits 4, 8 and 12 set, and \texttt{count} is 1. Element 0 is inactive and keeps $a_0$.
+\BedrockRef{isa/instructions/VSLIDEDN} writes $a_2$ and $a_3$ to elements 1 and 2. It writes 0 to
+element 3, because $3 + 1$ is not less than the element count 4.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/VSLIDEDN} raises no event of its own.

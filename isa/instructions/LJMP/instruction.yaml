@@ -1,0 +1,38 @@
+title: "Long Jump"
+description: 'Atomically transfers control to a new \BedrockRef{isa/registers/SEGMENT/CS}:\BedrockRef{isa/registers/SPECIAL/PC} pair.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+operands:
+  segment:
+    description: 'The register that holds the new value of \BedrockRef{isa/registers/SEGMENT/CS}.'
+    role: value
+  target:
+    description: 'The offset that \BedrockRef{isa/instructions/LJMP} transfers control to in the new code segment.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "111100111000011rrrreeeeeee"
+    fields:
+      r:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "LJMP {segment}, {target}"
+  - encoding: "1100000010ssssdddd"
+    fields:
+      s:
+        operand: segment
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "LJMP {segment}, {target}"

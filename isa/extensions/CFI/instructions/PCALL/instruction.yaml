@@ -1,0 +1,47 @@
+title: "Protected Call"
+description: Writes a protected near return record to the stack and transfers control.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: write
+    record: !ref isa/stack_records/PROTECTED_NEAR_RETURN
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKL
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKH
+operands:
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/PCALL} calls.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "10000001101001000z"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    syntax: "PCALL {target}"
+  - encoding: "10000001100eeeeeee"
+    fields:
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "PCALL {target}"
+  - encoding: "10000001101000rrrr"
+    fields:
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "PCALL {target}"

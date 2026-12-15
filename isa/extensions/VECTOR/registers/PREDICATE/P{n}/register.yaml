@@ -1,0 +1,7 @@
+array:
+  n:
+    start: 0
+    end: 15
+description: "Predicate register."
+encoding: {Pn: {start: 0b0000}}
+reset: 0

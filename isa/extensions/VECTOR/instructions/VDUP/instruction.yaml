@@ -1,0 +1,52 @@
+title: "Vector Duplicate"
+description: Writes a general register value or an immediate to every element of a vector register.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/VDUP} writes to every element.'
+    role: value
+    width: size
+  dst:
+    description: 'The vector register that receives the elements.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111010010010zz0rrrrvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VDUP.{size} {src}, {dst}"
+  - encoding: "11111010011010zz00010vvvvv"
+    fields:
+      z:
+        operand: size
+        payload: src
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    payload:
+      - operand: src
+        type: immediate
+        signed: false
+    syntax: "VDUP.{size} {src}, {dst}"

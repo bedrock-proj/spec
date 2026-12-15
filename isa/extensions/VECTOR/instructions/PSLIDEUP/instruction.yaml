@@ -1,0 +1,33 @@
+title: "Predicate Slide Up"
+description: Moves predicate elements toward greater indices and writes 0 at the low end.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  count:
+    description: 'The number of element positions that \BedrockRef{isa/instructions/PSLIDEUP} moves the predicate elements.'
+    role: value
+  dst:
+    description: 'The predicate that \BedrockRef{isa/instructions/PSLIDEUP} moves, and the predicate register that receives the result.'
+    role: value
+forms:
+  - encoding: "11111010011110zzppppiiiiii"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      i:
+        operand: count
+        type: immediate
+        signed: false
+    syntax: "PSLIDEUP.{size} {count}, {dst}"

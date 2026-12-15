@@ -1,0 +1,9 @@
+number: 68
+description: "Subtracts an address from a ULEB128 label difference."
+calculation: "{field} - {symbol} - {addend}"
+field:
+  bits: uleb128
+  signedness: unsigned
+  overflow: check
+places:
+  - data

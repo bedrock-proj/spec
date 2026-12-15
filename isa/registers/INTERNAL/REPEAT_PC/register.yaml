@@ -1,0 +1,2 @@
+description: 'The address of the \BedrockRef{isa/instructions/REPcc#REP} or \BedrockRef{isa/instructions/REPcc} of the repeat in progress.'
+reset: 0

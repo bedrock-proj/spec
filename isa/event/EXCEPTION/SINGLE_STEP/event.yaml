@@ -1,0 +1,4 @@
+description: 'A trace unit completed while sampled \BedrockRef{isa/registers/STATE/STATUS#TF} was set and \BedrockRef{isa/registers/STATE/STATUS#RF} clear.'
+encoding: {SELECTOR: 0x00}
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: next

@@ -1,0 +1,11 @@
+title: "Explicit Segment with Zero Base"
+description: "Explicit segment with a zero base."
+variants:
+  - encoding: "1sss0011"
+fields:
+  s:
+    type: register
+    register: !ref isa/registers/SEGMENT#SREG
+address:
+  segment:
+    field: s

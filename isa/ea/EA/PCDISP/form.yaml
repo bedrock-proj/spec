@@ -1,0 +1,13 @@
+title: "Program-Counter Displaced Memory"
+description: Address of the current instruction plus a displacement.
+fields:
+  d:
+    type: size
+    size: {collection: !ref isa/size#SIZE_BWLQ}
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/PC
+  displacement: {field: d}
+  segment: {register: !ref isa/registers/SEGMENT/CS}
+variants:
+  - encoding: "00101dd"

@@ -1,3 +1,18 @@
-name: Control-Flow Integrity Extension
-required_cpuid_flags:
-- CFI.cpuid.EXTENSIONS.DIRECTORY.FEATURES.CFI
+description: Control-flow integrity instructions.
+availability: !ref isa/cpuid/EXTENSION/DIRECTORY/FEATURES#CFI
+registers:
+  - LINK_KEY
+instructions:
+  - CFILAND
+  - CFISRESTORE
+  - CFISSAVE
+  - FPCALL
+  - PCALL
+  - PLCALL
+  - PLRET
+  - PRET
+stack_records:
+  - PROTECTED_NEAR_RETURN
+  - PROTECTED_LONG_RETURN
+state_records:
+  - CFI_SUPERVISOR

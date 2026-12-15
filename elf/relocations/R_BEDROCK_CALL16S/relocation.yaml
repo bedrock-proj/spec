@@ -1,0 +1,11 @@
+number: 20
+description: "Call target in a 16-bit displacement."
+calculation: "{symbol} + {addend} - {place}"
+field:
+  bits: 16
+  signedness: signed
+  overflow: check
+notation: call16s
+places:
+  - operand: displacement
+    instructions: {collection: !ref isa/instructions, list: [CALL, CALLcc, FCALL, PCALL, FPCALL]}

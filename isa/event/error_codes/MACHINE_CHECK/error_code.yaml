@@ -1,0 +1,50 @@
+title: "machine-check error code"
+description: "Machine-check source, severity and continuation."
+layout:
+  pattern: "_____________________________________ELF____________R_VVSSSSSSSS"
+  fields:
+    - name: EVENT_AUX_VALID
+      letter: E
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [EVENT_AUX]}
+      description: '\BedrockRef{isa/event/frame#EVENT_AUX} holds an implementation-defined syndrome.'
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_LINEAR]}
+    - name: FAULT_EA_VALID
+      letter: F
+      role: presence
+      slots: {collection: !ref isa/event/frame, list: [FAULT_EA]}
+    - name: RETRY_SAFE
+      letter: R
+      description: Retry at the precise boundary cannot duplicate an external effect.
+    - name: SEVERITY
+      letter: V
+      description: How severe the machine check is.
+      values:
+        - name: CORRECTED
+          value: 0
+          description: Corrected. The event is a trap that saves the following instruction.
+        - name: RECOVERABLE
+          value: 1
+          description: Recoverable under the valid continuation combinations.
+        - name: FATAL
+          value: 2
+          description: Fatal. The saved state is for diagnosis only.
+    - name: SOURCE
+      letter: S
+      description: Where the machine check was detected.
+      values:
+        - name: UNKNOWN
+          value: 0
+        - name: CORE
+          value: 1
+        - name: CACHE
+          value: 2
+        - name: TRANSLATION
+          value: 3
+        - name: MEMORY
+          value: 4
+        - name: INTERCONNECT
+          value: 5

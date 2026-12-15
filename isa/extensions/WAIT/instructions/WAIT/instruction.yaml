@@ -1,0 +1,30 @@
+title: "Wait On Address"
+description: Waits while a memory value equals the expected register value.
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  expected:
+    description: 'The value that \BedrockRef{isa/instructions/WAIT} compares with memory.'
+    role: value
+    width: size
+  memory:
+    description: 'The location whose value \BedrockRef{isa/instructions/WAIT} reads and whose address identifies the monitor.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111110010000000000000000000zzxxxxeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      x:
+        operand: expected
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "WAIT.{size} {expected}, {memory}"

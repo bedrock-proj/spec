@@ -1,0 +1,21 @@
+title: "Switch Page Table"
+description: 'Atomically installs \BedrockRef{isa/control_registers/PTCR} and clears \BedrockRef{isa/control_registers/ASCR} as a page-table switch.'
+privilege: supervisor
+implicit:
+  - type: register
+    register: !ref isa/control_registers/PTCR
+  - type: register
+    register: !ref isa/control_registers/ASCR
+operands:
+  src:
+    description: 'The new value of \BedrockRef{isa/control_registers/PTCR}.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101001001pppp"
+    fields:
+      p:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "SWPT {src}"

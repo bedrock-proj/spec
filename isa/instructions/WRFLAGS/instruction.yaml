@@ -1,0 +1,23 @@
+title: "Write Flags"
+description: 'Writes \BedrockRef{isa/registers/STATE/FLAGS} from an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z: {copied: {from: [src]}}
+      N: {copied: {from: [src]}}
+      C: {copied: {from: [src]}}
+      V: {copied: {from: [src]}}
+operands:
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/WRFLAGS} writes to \BedrockRef{isa/registers/STATE/FLAGS}.'
+    role: value
+    width: !ref isa/size#W
+forms:
+  - encoding: "11101101001100ssss"
+    fields:
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "WRFLAGS {src}"

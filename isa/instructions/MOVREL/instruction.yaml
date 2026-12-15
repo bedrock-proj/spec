@@ -1,0 +1,31 @@
+title: "Move Release"
+description: Stores to memory with release ordering.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOVREL} stores.'
+    role: value
+    width: size
+  memory:
+    description: 'The location that receives the value.'
+    role: value
+    width: size
+forms:
+  - encoding: "111111000101010001zz000sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOVREL.{size} {src}, {memory}"

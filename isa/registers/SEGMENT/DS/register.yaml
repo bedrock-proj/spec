@@ -1,0 +1,4 @@
+description: "Default data segment."
+encoding: {SREG: 0b000}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

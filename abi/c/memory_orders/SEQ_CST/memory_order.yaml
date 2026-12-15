@@ -1,4 +1,0 @@
-instruction_order: seqcst
-load: [isa:base.instructions.AFENCE, access, isa:base.instructions.AFENCE]
-store: [isa:base.instructions.AFENCE, access, isa:base.instructions.AFENCE]
-thread_fence: [isa:base.instructions.AFENCE]

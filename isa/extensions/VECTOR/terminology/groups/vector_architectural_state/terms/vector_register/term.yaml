@@ -1,6 +1,0 @@
-display:
-  canonical: vector register
-  plural: vector registers
-article: a
-definition: >-
-  one of the 32 MAX_VLEN-bit registers V0 through V31.

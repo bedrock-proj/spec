@@ -1,0 +1,16 @@
+title: "Explicit Segment with Base"
+description: "Explicit segment with a register base."
+variants:
+  - encoding: "0sssbbbb"
+fields:
+  s:
+    type: register
+    register: !ref isa/registers/SEGMENT#SREG
+  b:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  segment:
+    field: s
+  base:
+    field: b

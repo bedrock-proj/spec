@@ -1,0 +1,10 @@
+description: "Highest-priority eligible interrupt identity."
+encoding: {selector: 0x0302}
+access: read_only
+layout:
+  pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
+  fields:
+    - name: TOP
+      letter: T
+      description: Lowest eligible identity, or 0 when none is eligible.
+reset: 0

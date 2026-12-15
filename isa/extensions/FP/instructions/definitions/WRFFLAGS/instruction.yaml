@@ -1,9 +1,0 @@
-name: Write Floating-Point Flags
-summary: Write the accrued floating-point exception flags from an Rn register.
-route: system_registers
-privileged: false
-operands:
-  src:
-    role: source
-    access: read
-    value_type: integer

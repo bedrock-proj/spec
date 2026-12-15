@@ -1,0 +1,25 @@
+title: "Load Pair"
+description: Loads one 128-bit memory value into a register pair.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#LDSTP
+operands:
+  memory:
+    description: 'The 16-byte value that \BedrockRef{isa/instructions/LDP} loads.'
+    role: value
+    width: dst
+  dst:
+    description: 'The register pair that receives the value.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+forms:
+  - encoding: "111111000101010111000000dddeeeeeee"
+    fields:
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#PAIRn
+    syntax: "LDP {memory}, {dst}"

@@ -1,0 +1,4 @@
+description: 'Context segment. Event entry loads it from \BedrockRef{isa/control_registers/EXS}, and the return restores the interrupted value.'
+encoding: {SREG: 0b010}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

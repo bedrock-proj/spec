@@ -1,0 +1,42 @@
+title: "Vector Element Extract"
+description: Copies one indexed integer vector element to an integer scalar register.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The vector register that holds the element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  index:
+    description: 'The general register that holds the unsigned index of the element.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The general register that receives the element.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111101111110000zz00rrrrssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      s:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VEXTRACT.{size} {src}, {index}, {dst}"

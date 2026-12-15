@@ -1,0 +1,54 @@
+title: "Predicate Loop Chunk"
+description: Builds the next predicate chunk from a remaining count and element offset.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  remaining:
+    description: 'The general register that holds the unsigned count of elements that remain.'
+    role: value
+    width: !ref isa/size#Q
+  offset:
+    description: 'The general register that holds the unsigned index of the first element of the chunk.'
+    role: value
+    width: !ref isa/size#Q
+  predicate:
+    description: 'The predicate register that receives the predicate of the chunk.'
+    role: value
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/PLOOP} transfers control to when no element remains.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: remaining
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      s:
+        operand: offset
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: predicate
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "PLOOP.{size} {remaining}, {offset}, {predicate}, {target}"
+    overlaps:
+      - operands: [remaining, offset]

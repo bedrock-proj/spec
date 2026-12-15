@@ -1,0 +1,5 @@
+description: "Greater or equal"
+operator: greater_equal
+returns: !ref "c/abi/types#long"
+parameters: [!ref "c/abi/types#_Float128", !ref "c/abi/types#_Float128"]
+results: {less: -1, equal: 0, greater: 1, unordered: -1}

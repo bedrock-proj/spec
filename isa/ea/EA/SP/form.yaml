@@ -1,0 +1,8 @@
+title: "Stack Pointer Indirect"
+description: Stack pointer.
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/SP
+  segment: {register: !ref isa/registers/SEGMENT/SS}
+variants:
+  - encoding: "0011000"

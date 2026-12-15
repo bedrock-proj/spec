@@ -1,0 +1,44 @@
+title: "Vector Element Insert"
+description: Replaces one indexed vector element with an integer scalar value.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The general register whose low bits of the element size \BedrockRef{isa/instructions/VINSERT} writes.'
+    role: value
+    width: size
+  index:
+    description: 'The general register that holds the unsigned index of the element.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The vector register that receives the element.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111101111110000zz01rrrrssssvvvvv"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      s:
+        operand: index
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VINSERT.{size} {src}, {index}, {dst}"

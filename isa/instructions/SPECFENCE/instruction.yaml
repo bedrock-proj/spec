@@ -1,0 +1,6 @@
+title: "Speculation Fence"
+description: Prevents younger instructions from executing speculatively across the fence.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#SPECFENCE
+forms:
+  - encoding: "1111110001010100100000000000000000"
+    syntax: "SPECFENCE"

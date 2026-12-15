@@ -1,0 +1,10 @@
+encoding: {INDEX: 0x0001}
+description: "Debug-trigger count."
+layout:
+  pattern: "________________________________________________SSSSSSSSSSSSSSSS"
+  fields:
+    - name: TRIGGER_COUNT
+      letter: S
+      type: number
+      allowed: {start: 4}
+      description: 'Exact number of triggers.'

@@ -1,0 +1,38 @@
+title: "Extract From Register Pair"
+description: 'Extracts a selected-width value from a concatenated pair of \BedrockRef{isa/registers/GENERAL#Rn} registers.'
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  high:
+    description: 'The high half of the $2n$-bit value that \BedrockRef{isa/instructions/EXTRACT} shifts.'
+    role: value
+    width: size
+  dst:
+    description: 'The low half of that value, and the location that receives the result.'
+    role: value
+    width: size
+  count:
+    description: 'The number of bits that \BedrockRef{isa/instructions/EXTRACT} shifts the $2n$-bit value right by.'
+    role: value
+forms:
+  - encoding: "11111100000001zz000hhhhlllliiiiiii"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      h:
+        operand: high
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      l:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      i:
+        operand: count
+        type: immediate
+        signed: false
+    syntax: "EXTRACT.{size} {count}, {high}, {dst}"

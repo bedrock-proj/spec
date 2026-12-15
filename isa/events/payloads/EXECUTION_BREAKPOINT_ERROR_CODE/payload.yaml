@@ -1,3 +1,0 @@
-bits: 64
-fields:
-- {id: TRIGGER_SLOT, lsb: 0, bits: 16}

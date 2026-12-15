@@ -1,0 +1,5 @@
+encoding: {LEAF: 0x0004}
+description: "The access-atomicity granule."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - PARAMETERS

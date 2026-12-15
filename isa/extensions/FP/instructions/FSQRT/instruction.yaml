@@ -1,0 +1,78 @@
+title: "Floating-Point Square Root"
+description: Computes the selected-format square root of a floating-point source.
+repeat: rep
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand is a signaling NaN, or \texttt{src} is less than zero.'
+      OF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}.'
+      UF:
+        accrued: 'The conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}.'
+      NX:
+        accrued: 'The rounded result is inexact, or the conversion of an \BedrockRef{isa/ea/FEA} immediate source to the operation format generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/FSQRT} takes the square root of.'
+    role: value
+    width: size
+  dst:
+    description: 'Receives the result.'
+    role: value
+    width: size
+forms:
+  - encoding: "101000z011ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FSQRT.{size} {src}, {dst}"
+  - encoding: "1111100100z0011ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      e:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/FEA}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+    syntax: "FSQRT.{size} {src}, {dst}"
+  - encoding: "1111100101z0110sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_SD}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/FLOAT#Fn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/FEA, except: [IMM]}
+    syntax: "FSQRT.{size} {src}, {dst}"

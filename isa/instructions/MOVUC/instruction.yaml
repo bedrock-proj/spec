@@ -1,0 +1,77 @@
+title: "Move User To Current"
+description: Copies from user-domain memory to a current-domain destination.
+privilege: supervisor
+repeat: {repcc: dst}
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that \BedrockRef{isa/instructions/MOVUC} copies.'
+    role: value
+    width: size
+  dst:
+    description: 'The location that receives the copy.'
+    role: value
+    width: size
+forms:
+  - encoding: "1111000110zzsssssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - encoding: "10010zz001ssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - encoding: "1111001110zz001ssssddddddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - encoding: "1111001010zz001ddddsssssss"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: src
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOVUC.{size} {src}, {dst}"

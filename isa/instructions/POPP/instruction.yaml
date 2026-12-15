@@ -1,0 +1,23 @@
+title: "Pop Register Pair"
+description: 'Pops one \BedrockRef{isa/registers/GENERAL#Rn} register pair selected by an inline pair index.'
+repeat: rep
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: read
+    record: !ref isa/stack_records/PAIR
+operands:
+  dst:
+    description: 'The register pair that receives the values that \BedrockRef{isa/instructions/POPP} reads from stack memory.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+forms:
+  - encoding: "0011iii"
+    fields:
+      i:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#PAIRn
+    syntax: "POPP {dst}"

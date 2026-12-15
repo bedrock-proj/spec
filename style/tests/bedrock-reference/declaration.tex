@@ -1,0 +1,30 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Declaration Style Test}
+\newcommand{\BedrockRunningTitle}{DECLARATION TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Declaration Style Test}{}{}
+\BedrockFrontMatter*
+\section{Anchors and Links}
+Defining target \BedrockAnchor{decl:PTCR}PTCR and subfield \BedrockAnchor{decl:PTCR:TT}PTCR.TT\BedrockTBD.
+
+Link in prose: \BedrockDeclLink{decl:event:PAGE_NOT_PRESENT}{page-not-present exception}.
+Architectural code link: \BedrockDeclCodeLink{decl:PTCR:TT}{PTCR.TT}.
+Code whose label the document does not define: \BedrockDeclCodeLink{decl:EXTERNAL}{EXTERNAL\_REGISTER\_NAME}.
+Architectural range (en dash between monospace endpoints): \BedrockDeclRange{R0}{R15} and \BedrockDeclRange{0}{15}.
+
+Second target: \BedrockAnchor{decl:event:PAGE_NOT_PRESENT}PAGE\_NOT\_PRESENT. A member's target, labelled as a fragment
+labels it: \BedrockAnchor{bedrock:isa/registers/STATE/FSTATUS@RM}FSTATUS.RM.
+
+\section{Rendered References}
+The document back end renders a reference to a member with its label, which links when the document defines it:
+\BedrockDeclCodeLink{bedrock:isa/registers/STATE/FSTATUS@RM}{FSTATUS.RM}, and as its text when it does not:
+\BedrockDeclCodeLink{bedrock:isa/instructions/FMOVCR@fconst_id}{FMOVCR.fconst\_id}; a title as text:
+\BedrockDeclLink{bedrock:isa/registers/STATE/FSTATUS@RM}{rounding mode}, and with no label defined,
+\BedrockDeclLink{bedrock:isa/nowhere}{a title}.
+
+\begin{description}
+\item[\BedrockDeclCodeLink{bedrock:isa/registers/STATE/FSTATUS@RM}{FSTATUS.RM\_MODE}] The label of a description item
+  holds a rendered reference.
+\end{description}
+\end{document}

@@ -1,6 +1,41 @@
-name: Vector Floating-Point Extension
-requires:
-- FP
-- VECTOR
-required_cpuid_flags:
-- VECTORFP.cpuid.EXTENSIONS.DIRECTORY.FEATURES.VECTORFP
+description: Scalable-vector floating-point instructions.
+availability: !ref isa/cpuid/EXTENSION/DIRECTORY/FEATURES#VECTORFP
+depends: {collection: !ref isa/extensions, list: [FP, VECTOR]}
+instructions:
+  - VFDUP
+  - VFSQRT
+  - VFROUND
+  - VFTRUNC
+  - VFFLOOR
+  - VFCEIL
+  - VFCLASS
+  - VFMIN
+  - VFMAX
+  - VFDIV
+  - VFCOPYSIGN
+  - VFCVTS
+  - VFCVTD
+  - VFCVTUS
+  - VFCVTUD
+  - VFCVTL
+  - VFCVTUL
+  - VFCVTQ
+  - VFCVTUQ
+  - VFCVTH
+  - VFCVTUH
+  - VFMADD
+  - VFMSUB
+  - VFNMADD
+  - VFNMSUB
+  - VFEXTRACT
+  - VFINSERT
+  - VFREDADD
+  - VFREDMIN
+  - VFREDMAX
+  - VFABS
+  - VFADD
+  - VFCMPcc
+  - VFINT
+  - VFMUL
+  - VFNEG
+  - VFSUB

@@ -1,0 +1,51 @@
+title: "Decrement And Jump Conditional"
+description: Subtracts 1 from the counter and transfers control when the new counter is not 0 and the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  cc:
+    description: 'The condition that \BedrockRef{isa/instructions/DJcc} tests in addition to the counter.'
+    role: value
+  counter:
+    description: 'The counter that \BedrockRef{isa/instructions/DJcc} decrements.'
+    role: value
+    width: !ref isa/size#Q
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/DJcc} transfers control to.'
+    role: control_target
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11110110100ccccrrrreeeeeee"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, list: [T, EQ, NE, ULT, UGE, MI, PL, VS, VC, ULE, UGT, LT, GE, LE, GT]}
+      r:
+        operand: counter
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA}
+    syntax: "DJ{cc} {counter}, {target}"
+  - encoding: "11110100010000ccccrrrreeee"
+    fields:
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/condition_code#cc, list: [T, EQ, NE, ULT, UGE, MI, PL, VS, VC, ULE, UGT, LT, GE, LE, GT]}
+      r:
+        operand: counter
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "DJ{cc} {counter}, {target}"

@@ -1,0 +1,31 @@
+title: "Move Acquire"
+description: Loads from memory with acquire ordering.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  memory:
+    description: 'The location that \BedrockRef{isa/instructions/MOVACQ} loads.'
+    role: value
+    width: size
+  dst:
+    description: 'The register that receives the loaded value.'
+    role: value
+    width: size
+forms:
+  - encoding: "111111000101010000zz000ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "MOVACQ.{size} {memory}, {dst}"

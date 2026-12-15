@@ -1,5 +1,0 @@
-name: Cancel Deadline Timer
-summary: Atomically disarm the current deadline timer.
-route: core_control
-privileged: true
-operands: {}

@@ -1,0 +1,61 @@
+title: "Exchange"
+description: Exchanges two operand values at the selected size and commits both writes together.
+repeat: rep
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  first:
+    description: 'One of the two values that \BedrockRef{isa/instructions/XCHG} exchanges.'
+    role: value
+    width: size
+  second:
+    description: 'The other of the two values that \BedrockRef{isa/instructions/XCHG} exchanges.'
+    role: value
+    width: size
+forms:
+  - encoding: "01000zssssdddd"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      s:
+        operand: first
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      d:
+        operand: second
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "XCHG.{size} {first}, {second}"
+  - encoding: "1111001111zz011sssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      s:
+        operand: first
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: second
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "XCHG.{size} {first}, {second}"
+  - encoding: "1111001000zz001ddddeeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      e:
+        operand: first
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+      d:
+        operand: second
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "XCHG.{size} {first}, {second}"

@@ -1,0 +1,7 @@
+layout:
+  pattern: "_____________________________________________________________V__"
+  fields:
+    - name: VECTOR
+      letter: V
+      type: predicate
+      description: "Scalable-vector extension."

@@ -1,0 +1,18 @@
+title: "Read Status"
+description: 'Reads the \BedrockRef{isa/registers/STATE/STATUS} register into an \BedrockRef{isa/registers/GENERAL#Rn} register.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/STATUS
+operands:
+  dst:
+    description: 'Receives the value of \BedrockRef{isa/registers/STATE/STATUS}.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101000111dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "RDSTATUS {dst}"

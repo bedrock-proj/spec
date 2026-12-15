@@ -1,0 +1,34 @@
+title: "Predicate Head"
+description: Sets the predicate elements from the count modulo the element count through the last element.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  count:
+    description: 'The general register whose value, modulo the element count, gives the start position.'
+    role: value
+    width: !ref isa/size#Q
+  dst:
+    description: 'The predicate register that receives the result.'
+    role: value
+forms:
+  - encoding: "11111010010100zz00rrrrpppp"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      r:
+        operand: count
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      p:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+    syntax: "PHEAD.{size} {count}, {dst}"

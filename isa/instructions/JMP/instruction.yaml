@@ -1,0 +1,60 @@
+title: "Jump"
+description: Transfers control to the target address.
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  target:
+    description: 'The address that \BedrockRef{isa/instructions/JMP} transfers control to.'
+    role: control_target
+    width: size
+forms:
+  - encoding: "100100iiiiiiii"
+    fields:
+      i:
+        operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "JMP {target}"
+  - encoding: "11101111000000011z"
+    fields:
+      z:
+        payload: target
+        type: size
+        size: {collection: !ref isa/size#SIZE_WL}
+    payload:
+      - operand: target
+        type: displacement
+        base: !ref isa/registers/SPECIAL/PC
+    fixed:
+      - operand: size
+        size: !ref isa/size#Q
+    syntax: "JMP {target}"
+  - encoding: "111001z1010eeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      e:
+        operand: target
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "JMP.{size} {target}"
+  - encoding: "11101100001z10rrrr"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_LQ}
+      r:
+        operand: target
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    syntax: "JMP.{size} {target}"

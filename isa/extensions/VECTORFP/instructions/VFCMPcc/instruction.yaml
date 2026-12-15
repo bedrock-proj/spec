@@ -1,0 +1,97 @@
+title: "Vector Floating-Point Conditional Compare"
+description: Sets the predicate element of each active element whose floating-point comparison is true.
+fflags:
+  write:
+    collection: !ref isa/registers/STATE/FFLAGS
+    map:
+      NV:
+        accrued: 'An operand of an active element is a signaling NaN, or a quiet NaN while the condition is true for exactly one of less and greater.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/STATE/FSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The floating-point condition that \BedrockRef{isa/instructions/VFCMPcc} tests on the relation of each pair of elements.'
+    role: value
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  lhs:
+    description: 'The elements whose relation to the elements of \texttt{rhs} \BedrockRef{isa/instructions/VFCMPcc} tests.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  rhs:
+    description: 'The elements that \BedrockRef{isa/instructions/VFCMPcc} compares the elements of \texttt{lhs} with.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The predicate register that receives the result.'
+    role: value
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/float_condition#cc}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      q:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: rhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VFCMP{cc}.{size} {govern}, {lhs}, {rhs}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_HSD}
+      c:
+        operand: cc
+        type: table
+        table: {collection: !ref isa/float_condition#cc}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      q:
+        operand: dst
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: lhs
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: rhs
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VFCMP{cc}.{size} {govern}, {lhs}, {rhs}, {dst}"

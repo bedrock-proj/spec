@@ -1,0 +1,131 @@
+title: "Vector Arithmetic Shift Right"
+description: Arithmetically shifts each active integer element right by its count.
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  count:
+    description: 'The shift amount of every element: an immediate.'
+    role: value
+    width: size
+  counts:
+    description: 'The shift amount of each element: the element with the same index.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The elements that \BedrockRef{isa/instructions/VSAR} shifts, and the location that receives the results.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+forms:
+  - encoding: "11111101111001001zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: counts
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VSAR.{size} {govern}, {counts}, {dst}"
+  - encoding: "11111101111100010zzppppvvvvviiiiii"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      i:
+        operand: count
+        type: immediate
+        signed: false
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VSAR.{size} {govern}, {count}, {dst}"
+  - encoding: "11111110000000100010zz0111ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: counts
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    implicit:
+      - type: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VSAR.{size} {govern}, {counts}, {dst}"
+  - encoding: "11111110000000100010zz1000ppppvvvvveeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: counts
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VSAR.{size} {govern}, {counts}, {dst}"
+  - encoding: "11111110000000101100zz010ppppiiiiiieeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      i:
+        operand: count
+        type: immediate
+        signed: false
+      e:
+        operand: dst
+        type: ea
+        ea: {collection: !ref isa/ea/VEA}
+    syntax: "VSAR.{size} {govern}, {count}, {dst}"

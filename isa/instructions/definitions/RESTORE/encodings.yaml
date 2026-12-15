@@ -1,9 +1,0 @@
-encodings:
-  rn_r:
-    pattern: 11101101011001rrrr
-    syntax: RESTORE [Rn(r)]
-    fields:
-      r:
-        role: memory
-        type: base.field_types.Rn
-        access: read

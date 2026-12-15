@@ -1,0 +1,21 @@
+title: "Protected Long Return"
+description: 'Authenticates a long-return record and restores \BedrockRef{isa/registers/SEGMENT/CS}:\BedrockRef{isa/registers/SPECIAL/PC}.'
+implicit:
+  - type: register
+    register: !ref isa/registers/SPECIAL/PC
+  - type: register
+    register: !ref isa/registers/SEGMENT/CS
+  - type: register
+    register: !ref isa/registers/SPECIAL/SP
+  - type: stack
+    access: read
+    record: !ref isa/stack_records/PROTECTED_LONG_RETURN
+  - type: register
+    register: !ref isa/registers/LINK/LPA
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKL
+  - type: register
+    register: !ref isa/registers/LINK_KEY/LKH
+forms:
+  - encoding: "01110000000010"
+    syntax: "PLRET"

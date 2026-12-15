@@ -1,0 +1,22 @@
+title: "Read Performance Counter"
+description: Reads the 64-bit performance counter that a constant counter ID selects.
+operands:
+  counter_id:
+    description: 'The counter ID of the performance counter that \BedrockRef{isa/instructions/RDPMC} reads.'
+    role: value
+  dst:
+    description: 'Receives the 64-bit value of the counter.'
+    role: value
+    width: !ref isa/size#Q
+forms:
+  - encoding: "11101101000101dddd"
+    fields:
+      d:
+        operand: dst
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+    payload:
+      - operand: counter_id
+        type: register
+        register: !ref isa/registers/PERFORMANCE#COUNTER
+    syntax: "RDPMC {counter_id}, {dst}"

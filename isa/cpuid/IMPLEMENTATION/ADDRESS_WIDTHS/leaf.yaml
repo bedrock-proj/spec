@@ -1,0 +1,6 @@
+encoding: {LEAF: 0x0003}
+description: "The implementation physical-address width and the page-table formats."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - PARAMETERS
+  - TRANSLATION_FORMATS

@@ -1,0 +1,20 @@
+align: 8
+slots:
+  - name: _DYNAMIC
+    size: !ref isa/size#Q
+    description: "Address of the dynamic section."
+  - name: RESERVED_1
+    size: !ref isa/size#Q
+    description: "0."
+  - name: RESERVED_2
+    size: !ref isa/size#Q
+    description: "0."
+relaxations:
+  - original: "MOV.Q [PC + symbol@{R_BEDROCK_GOTPCREL32S}], R0"
+    relaxed: "LEA.Q [PC + symbol@{R_BEDROCK_PCREL32S}], R0"
+  - original: "MOV.Q [PC + symbol@{R_BEDROCK_GOTPCREL64}], R0"
+    relaxed: "LEA.Q [PC + symbol@{R_BEDROCK_PCREL64}], R0"
+  - original: "CALL [PC + function@{R_BEDROCK_GOTPCREL32S}]"
+    relaxed: "CALL function@{R_BEDROCK_CALL32S}"
+  - original: "JMP.Q [PC + function@{R_BEDROCK_GOTPCREL32S}]"
+    relaxed: "JMP function@{R_BEDROCK_BRDISP32S}"

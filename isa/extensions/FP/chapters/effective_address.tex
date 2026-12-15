@@ -1,0 +1,17 @@
+\subsection{FEA Profile}\label{bedrock-section:effective_address:fea-profile}\BedrockFragment{isa/ea/FEA}{anchor}%
+
+An EA operand that names the profile \BedrockRef{isa/ea/FEA} uses the forms of that profile.
+
+
+The \texttt{immsf} payload is 32 bits and holds the exact IEEE 754 binary32 interchange encoding. The \texttt{immdf}
+payload is 64 bits and holds the exact binary64 interchange encoding. An \BedrockRef{isa/size#S} or \BedrockRef{isa/size#D} instruction can take
+either payload. The payload format is the source format. The size suffix of the instruction is the operation format.
+When the two formats differ, operand evaluation converts the immediate to the operation format before the operation of
+the instruction. The conversion uses the architectural IEEE 754 environment and the rounding mode in
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}.
+
+The floating-point exception causes of the conversion join the causes of the operation. The processor tests and commits
+them together, by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
+\nameref{bedrock-chapter:data_formats} chapter.
+
+\BedrockFragment{isa/ea/FEA}{forms}

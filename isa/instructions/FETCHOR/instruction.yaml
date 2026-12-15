@@ -1,0 +1,37 @@
+title: "Atomic Fetch Or"
+description: Atomically ORs the value with memory and returns the old memory value in the value register.
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  value:
+    description: 'The second operand of the operation, and the register that receives the old value at \texttt{memory}.'
+    role: value
+    width: size
+  memory:
+    description: 'The location that \BedrockRef{isa/instructions/FETCHOR} reads and replaces.'
+    role: value
+    width: size
+forms:
+  - encoding: "11111100010010zz0010ooosssseeeeeee"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ}
+      o:
+        operand: order
+        type: table
+        table: {collection: !ref isa/memory/order#order}
+      s:
+        operand: value
+        type: register
+        register: !ref isa/registers/GENERAL#Rn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "FETCHOR.{size}/{order} {value}, {memory}"

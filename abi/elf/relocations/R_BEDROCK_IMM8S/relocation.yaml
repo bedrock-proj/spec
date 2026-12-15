@@ -1,8 +1,0 @@
-value: 5
-family: immediate
-result:
-  kind: integer
-  width_bits: 8
-  signed: true
-calculation: symbol + addend
-field: isa:base.payload_types.IMM8S

@@ -1,0 +1,16 @@
+title: "Register Displaced Memory"
+description: Register base plus a displacement.
+fields:
+  r:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+  d:
+    type: size
+    size: {collection: !ref isa/size#SIZE_BWLQ}
+address:
+  base:
+    field: r
+  displacement: {field: d}
+  segment: {register: !ref isa/registers/SEGMENT/DS}
+variants:
+  - encoding: "1rrrrdd"

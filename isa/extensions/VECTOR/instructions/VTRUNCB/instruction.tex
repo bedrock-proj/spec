@@ -1,0 +1,23 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/VTRUNCB} treats \texttt{src} and \texttt{dst} as containers of the size
+\texttt{size}, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/instructions/VTRUNCB} reads the value of the size \BedrockRef{isa/size#B} in the low bytes of the
+container of \texttt{src}. It writes that value to the low bytes of the container of \texttt{dst} with the same index.
+\BedrockRef{isa/instructions/VTRUNCB} reads \texttt{src} before it writes \texttt{dst}. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+For example, when VLEN is 128 and the size is \BedrockRef{isa/size#W}, there are eight containers. \texttt{govern} has bits 0, 2 and 4
+set. Containers 0, 1 and 2 are active, and containers 3 to 7 are inactive. Containers 0 to 3 of \texttt{src} hold
+\texttt{0x1234}, \texttt{0xABCD}, \texttt{0x00FF} and \texttt{0x5678}. \texttt{dst} holds \texttt{0xAAAA} in every
+container. \BedrockRef{isa/instructions/VTRUNCB} writes \texttt{0xAA34}, \texttt{0xAACD} and \texttt{0xAAFF} to
+containers 0, 1 and 2. Containers 3 to 7 keep \texttt{0xAAAA}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/VTRUNCB} raises no event of its own.

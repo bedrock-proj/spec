@@ -1,0 +1,16 @@
+title: "Explicit-Segment Zero-Base Indexed"
+description: "Explicit segment, zero base and scaled index."
+variants:
+  - encoding: "1sss10010010iiii"
+fields:
+  s:
+    type: register
+    register: !ref isa/registers/SEGMENT#SREG
+  i:
+    type: register
+    register: !ref isa/registers/GENERAL#Rn
+address:
+  segment:
+    field: s
+  index:
+    field: i

@@ -1,0 +1,7 @@
+layout:
+  pattern: "___________________________________________________________W____"
+  fields:
+    - name: WAIT
+      letter: W
+      type: predicate
+      description: "Address-wait extension."

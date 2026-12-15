@@ -1,4 +1,0 @@
-summary: Reserved for extension-defined encodings.
-regions:
-- encoding_class: xxlong
-  prefix: "1111111111"

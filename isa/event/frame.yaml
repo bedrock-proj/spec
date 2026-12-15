@@ -1,0 +1,50 @@
+title: "event frame"
+description: "The record of an event that the processor writes on the stack at event entry."
+align: 16
+slots:
+  - name: FRAME_CONTROL
+    layout:
+      pattern: "SSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF___________________DTTTTZZZZZZZZ"
+      fields:
+        - name: STATUS
+          letter: S
+          role: value
+          state: !ref isa/registers/STATE/STATUS
+        - name: FLAGS
+          letter: F
+          role: value
+          state: !ref isa/registers/STATE/FLAGS
+        - name: SAVED_DFA
+          letter: D
+          role: value
+          state: !ref isa/registers/HIDDEN/DFA
+        - name: FRAME_TYPE
+          letter: T
+          description: "Payload layout code. It does not classify the event."
+        - name: FRAME_SIZE
+          letter: Z
+          role: frame_size
+          description: "Total allocated frame size in 8-byte units."
+  - name: EVENT_INFO
+    description: "The event code."
+    layout:
+      pattern: "________________________________CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      fields:
+        - name: EVENT_CODE
+          letter: C
+          format: !ref isa/data_formats/EVENT_CODE
+  - registers: !ref isa/registers/SPECIAL/PC
+  - registers: !ref isa/registers/SPECIAL/SP
+  - registers: !ref isa/registers/SEGMENT/CS
+  - registers: !ref isa/registers/SEGMENT/DS
+  - registers: !ref isa/registers/SEGMENT/SS
+  - registers: !ref isa/registers/SEGMENT/XS
+payload_slots:
+  - name: ERROR_CODE
+    description: "Event-specific error code. Its unassigned bits are 0."
+  - name: FAULT_EA
+    description: "Numeric effective address before segment pre-translation."
+  - name: FAULT_LINEAR
+    description: "Address after segment pre-translation."
+  - name: EVENT_AUX
+    description: "Delivery-failure, machine-check or bus-failure auxiliary information."

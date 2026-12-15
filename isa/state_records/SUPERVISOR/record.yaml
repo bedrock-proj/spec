@@ -1,0 +1,15 @@
+title: "base supervisor-state record"
+align: 8
+slots:
+  - name: SUPERVISOR_STATE
+    layout:
+      pattern: "_______________________________________________DSSSSSSSSSSSSSSSS"
+      fields:
+        - name: DFA
+          letter: D
+          role: value
+          state: !ref isa/registers/HIDDEN/DFA
+        - name: STATUS
+          letter: S
+          role: value
+          state: !ref isa/registers/STATE/STATUS

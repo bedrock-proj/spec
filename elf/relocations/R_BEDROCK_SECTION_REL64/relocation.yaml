@@ -1,0 +1,10 @@
+number: 23
+description: "Offset from the start of the defining section in a 64-bit data field."
+calculation: "{symbol} + {addend} - {section_base}"
+field:
+  bits: 64
+  signedness: unsigned
+  overflow: wrap
+notation: section_rel64
+places:
+  - data

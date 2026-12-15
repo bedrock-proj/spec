@@ -1,9 +1,0 @@
-name: Write Status
-summary: Write the processor STATUS register from an Rn register.
-route: system_registers
-privileged: true
-operands:
-  src:
-    role: source
-    access: read
-    value_type: integer

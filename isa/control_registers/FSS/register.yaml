@@ -1,0 +1,4 @@
+description: "Fault and exception stack-segment value."
+encoding: {selector: 0x0220}
+layout: !ref isa/data_formats/SEGMENT
+reset: 0

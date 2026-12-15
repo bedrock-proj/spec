@@ -1,0 +1,50 @@
+title: "Compare And Exchange Pair"
+description: Atomically compares and conditionally exchanges a 128-bit memory value using two register pairs.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CMPXCHGP
+flags:
+  write:
+    collection: !ref isa/registers/STATE/FLAGS
+    map:
+      Z:
+        computed: '1 when the 16-byte memory value equals the original $\mathtt{expected}$ pair and the instruction stores the $\mathtt{desired}$ pair; otherwise 0.'
+      N: zero
+      C: zero
+      V: zero
+operands:
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  expected:
+    description: 'The 128-bit value that \BedrockRef{isa/instructions/CMPXCHGP} compares with memory, and the register pair that receives the value that it reads.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+  desired:
+    description: 'The 128-bit value that \BedrockRef{isa/instructions/CMPXCHGP} stores when the comparison succeeds.'
+    role: value
+    width: !ref isa/size#O
+    element: !ref isa/size#Q
+  memory:
+    description: 'The 16-byte location that \BedrockRef{isa/instructions/CMPXCHGP} reads, compares and conditionally writes.'
+    role: value
+    width: expected
+forms:
+  - encoding: "111111000101100000oooxxxdddeeeeeee"
+    fields:
+      o:
+        operand: order
+        type: table
+        table: {collection: !ref isa/memory/order#order}
+      x:
+        operand: expected
+        type: register
+        register: !ref isa/registers/GENERAL#PAIRn
+      d:
+        operand: desired
+        type: register
+        register: !ref isa/registers/GENERAL#PAIRn
+      e:
+        operand: memory
+        type: ea
+        ea: {collection: !ref isa/ea/EA, except: [IMM]}
+    syntax: "CMPXCHGP/{order} {expected}, {desired}, {memory}"

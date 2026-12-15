@@ -1,0 +1,8 @@
+description: "One or more enabled floating-point conditions occurred."
+encoding: {SELECTOR: 0x60}
+frame_type: !ref isa/event/frame_types/ERROR
+saved_pc: current
+error_code:
+  title: "floating-point exception error code"
+  description: "The enabled floating-point conditions the operation raised."
+  layout: !ref isa/data_formats/IEEE_FLAGS

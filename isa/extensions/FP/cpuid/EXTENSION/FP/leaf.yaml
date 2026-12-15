@@ -1,0 +1,4 @@
+description: "Floating-point discovery results."
+fields: [!ref isa/data_formats/CPUID_SELECTOR#INDEX]
+indices:
+  - FEATURES

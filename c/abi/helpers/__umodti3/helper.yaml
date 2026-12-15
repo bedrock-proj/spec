@@ -1,0 +1,4 @@
+description: "Unsigned remainder"
+operator: remainder
+returns: !ref "c/abi/types#unsigned __int128"
+parameters: [!ref "c/abi/types#unsigned __int128", !ref "c/abi/types#unsigned __int128"]

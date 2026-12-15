@@ -1,0 +1,44 @@
+title: "Vector Truncation to Word"
+description: 'Copies the low \BedrockRef{isa/size#W} field of each active source container.'
+implicit:
+  - type: register
+    register: !ref isa/registers/STATE/VSTATUS
+  - type: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+  src:
+    description: 'The vector register whose elements \BedrockRef{isa/instructions/VTRUNCW} truncates.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: size
+  dst:
+    description: 'The vector register that receives the truncated values.'
+    role: value
+    width: !ref isa/registers/STATE/VSTATUS#VLEN
+    element: !ref isa/size#W
+forms:
+  - encoding: "11111101111010000zz0ppppvvvvvwwwww"
+    fields:
+      z:
+        operand: size
+        type: size
+        size: {collection: !ref isa/size#SIZE_BWLQ, list: [L, Q]}
+      p:
+        operand: govern
+        type: register
+        register: !ref isa/registers/PREDICATE#Pn
+      v:
+        operand: src
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+      w:
+        operand: dst
+        type: register
+        register: !ref isa/registers/VECTOR#Vn
+    syntax: "VTRUNCW.{size} {govern}, {src}, {dst}"
